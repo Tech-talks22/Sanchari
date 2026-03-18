@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchari | Full India Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 10px; }
+        .glass-box { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .page-view { transition: all 0.5s ease; position: absolute; inset: 0; width: 100%; height: 100%; }
+        .hidden-view { display: none; opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body class="bg-gray-100 overflow-hidden h-screen flex flex-col font-sans">
+
+    <header class="bg-white border-b p-4 flex justify-between items-center z-50 shadow-md">
+        <div class="flex items-center space-x-2">
+            <span class="text-3xl text-orange-600 font-black tracking-tighter italic uppercase">SANCHARI</span>
+        </div>
+        <button onclick="showPage('home-view')" class="bg-orange-600 text-white px-6 py-2 rounded-full font-bold text-xs uppercase shadow-lg hover:bg-orange-700 transition">Home</button>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <aside class="w-80 bg-white border-r flex flex-col shadow-xl z-20">
+            <div class="p-4 border-b bg-orange-600 text-white shadow-md text-center">
+                <h2 class="font-black uppercase text-sm tracking-widest">Indian States (29)</h2>
+            </div>
+            <div class="flex-1 overflow-y-auto custom-scroll p-3 bg-gray-50">
+                <ul class="space-y-2" id="states-list"></ul>
+            </div>
+        </aside>
+
+        <main class="flex-1 relative overflow-hidden bg-black">
+            
+            <div id="home-view" class="page-view">
+                <img src="background.jpg" class="w-full h-full object-cover opacity-90" alt="Sanchari Background">
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-white text-center p-6 bg-gradient-to-b from-black/40 to-black/80">
+                    <div class="glass-box p-12 rounded-[50px] max-w-xl border-orange-500/30 border-2 shadow-2xl">
+                        <h3 class="text-6xl font-black tracking-tighter mb-4 italic uppercase"></h3>
+                        <p class="text-lg opacity-90 italic">"Yada yada hi dharmasya glanirbhavati bharata |
+Abhyutthanam adharmasya tadatmanam srijamyaham ||
+
+Paritranaya sadhunam vinashaya cha dushkritam |   .
+
+Dharma-samsthapanarthaya sambhavami yuge yuge ||"</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cities-view" class="page-view hidden-view">
+                <img id="state-bg-image" src="" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                <div class="relative z-10 p-10 h-full overflow-y-auto custom-scroll bg-black/40">
+                    <button onclick="showPage('home-view')" class="text-white bg-white/20 hover:bg-orange-600 px-6 py-2 rounded-full font-bold mb-6 flex items-center w-fit transition shadow-lg"><i class="fa-solid fa-arrow-left mr-2"></i> BACK</button>
+                    <h2 id="display-state-name" class="text-7xl font-black text-white uppercase italic tracking-tighter mb-2 drop-shadow-lg"></h2>
+                    <p id="display-state-capital" class="text-orange-500 font-black tracking-[0.4em] uppercase mb-10 text-sm"></p>
+                    <div id="cities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </div>
+
+            <div id="details-view" class="page-view hidden-view bg-slate-950 p-10 overflow-y-auto custom-scroll text-white">
+                <div class="max-w-5xl mx-auto">
+                    <button onclick="showPage('cities-view')" class="text-orange-500 font-bold mb-8 flex items-center hover:scale-105 transition"><i class="fa-solid fa-arrow-left mr-2"></i> BACK TO CITIES</button>
+                    <h2 id="display-city-title" class="text-7xl font-black uppercase italic tracking-tighter mb-10 border-b-4 border-orange-600 pb-4 inline-block">City Name</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-white/5 p-8 rounded-[40px] border border-white/10 hover:bg-white/10 transition">
+                            <h4 class="text-orange-500 font-black mb-6 uppercase tracking-widest text-lg"><i class="fa-solid fa-gem mr-2"></i> Famous Places</h4>
+                            <ul id="list-places" class="space-y-4 text-sm opacity-80 list-none"></ul>
+                        </div>
+                        <div class="bg-white/5 p-8 rounded-[40px] border border-white/10 hover:bg-white/10 transition">
+                            <h4 class="text-yellow-500 font-black mb-6 uppercase tracking-widest text-lg"><i class="fa-solid fa-utensils mr-2"></i> Famous Foods</h4>
+                            <ul id="list-foods" class="space-y-4 text-sm opacity-80 list-none"></ul>
+                        </div>
+                        <div class="bg-white/5 p-8 rounded-[40px] border border-white/10 hover:bg-white/10 transition">
+                            <h4 class="text-green-400 font-black mb-6 uppercase tracking-widest text-lg"><i class="fa-solid fa-star mr-2"></i> Must Visit</h4>
+                            <p id="visit-info" class="text-white text-md opacity-80 leading-relaxed font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const stateData = [
+            { name: "Andhra Pradesh", cap: "Amaravati", bg: "andhra.png", cities: [{ name: "Tirupati", img: "https://picsum.photos/200", places: ["Venkateswara Temple", "Silathoranam"], foods: ["Laddu", "Pulihora"], must: "Srivari Darshan at dawn." }, { name: "Visakhapatnam", img: "https://picsum.photos/201", places: ["RK Beach", "Araku Valley"], foods: ["Bamboo Chicken"], must: "Araku Train Journey." }] },
+            { name: "Arunachal Pradesh", cap: "Itanagar", bg: "https://images.unsplash.com/photo-1623492701902-47dc207df5dc", cities: [{ name: "Tawang", img: "https://picsum.photos/202", places: ["Tawang Monastery", "Sela Pass"], foods: ["Thukpa"], must: "Sela Pass snow view." }] },
+            { name: "Assam", cap: "Dispur", bg: "https://images.unsplash.com/photo-1572431441252-05f03761376e", cities: [{ name: "Guwahati", img: "https://picsum.photos/203", places: ["Kamakhya Temple"], foods: ["Masor Tenga"], must: "Brahmaputra Cruise." }] },
+            { name: "Bihar", cap: "Patna", bg: "https://images.unsplash.com/photo-1593181629936-11c609b8db9b", cities: [{ name: "Gaya", img: "https://picsum.photos/204", places: ["Mahabodhi Temple"], foods: ["Litti Chokha"], must: "Bodhi Tree meditation." }] },
+            { name: "Chhattisgarh", cap: "Raipur", bg: "https://images.unsplash.com/photo-1624602994734-77a8264582f3", cities: [{ name: "Raipur", img: "https://picsum.photos/205", places: ["Nandan Van"], foods: ["Muthia"], must: "Chitrakoot Falls." }] },
+            { name: "Goa", cap: "Panaji", bg: "https://images.unsplash.com/photo-1512757776214-26d36777b513", cities: [{ name: "Panaji", img: "https://picsum.photos/206", places: ["Baga Beach", "Old Goa Church"], foods: ["Fish Curry"], must: "Sunset at Baga Beach." }] },
+            { name: "Gujarat", cap: "Gandhinagar", bg: "https://images.unsplash.com/photo-1599933023823-9d1902f10113", cities: [{ name: "Ahmedabad", img: "https://picsum.photos/207", places: ["Sabarmati Ashram"], foods: ["Dhokla"], must: "Rann of Kutch festival." }] },
+            { name: "Haryana", cap: "Chandigarh", bg: "https://images.unsplash.com/photo-1616423642774-72929ca66a34", cities: [{ name: "Gurgaon", img: "https://picsum.photos/208", places: ["Cyber Hub"], foods: ["Bajra Khichdi"], must: "Kingdom of Dreams." }] },
+            { name: "Himachal Pradesh", cap: "Shimla", bg: "https://images.unsplash.com/photo-1597074866923-dc0589dbff13", cities: [{ name: "Manali", img: "https://picsum.photos/209", places: ["Solang Valley"], foods: ["Siddu"], must: "Rohtang Pass snow play." }] },
+            { name: "Jharkhand", cap: "Ranchi", bg: "https://images.unsplash.com/photo-1616843413587-9e3a37f7bbd8", cities: [{ name: "Ranchi", img: "https://picsum.photos/210", places: ["Hundru Falls"], foods: ["Dhuska"], must: "Jagannath Temple Ranchi." }] },
+            { name: "Karnataka", cap: "Bengaluru", bg: "https://images.unsplash.com/photo-1563911302283-d2bc129e7570", cities: [{ name: "Mysuru", img: "https://picsum.photos/211", places: ["Mysore Palace"], foods: ["Mysore Pak"], must: "Palace lighting at night." }] },
+            { name: "Kerala", cap: "Thiruvananthapuram", bg: "https://images.unsplash.com/photo-1593693397690-362cb9666fc2", cities: [{ name: "Kochi", img: "https://picsum.photos/212", places: ["Marine Drive"], foods: ["Appam"], must: "Alleppey Houseboat trip." }] },
+            { name: "Madhya Pradesh", cap: "Bhopal", bg: "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1", cities: [{ name: "Ujjain", img: "https://picsum.photos/213", places: ["Mahakaleshwar"], foods: ["Poha"], must: "Bhasma Aarti at Mahakal." }] },
+            { name: "Maharashtra", cap: "Mumbai", bg: "https://images.unsplash.com/photo-1566552881560-0be862a7c445", cities: [{ name: "Mumbai", img: "https://picsum.photos/214", places: ["Marine Drive"], foods: ["Vada Pav"], must: "Marine Drive sunset." }] },
+            { name: "Manipur", cap: "Imphal", bg: "https://images.unsplash.com/photo-1614081390437-084793f7797e", cities: [{ name: "Imphal", img: "https://picsum.photos/215", places: ["Loktak Lake"], foods: ["Singju"], must: "Keibul Lamjao Park." }] },
+            { name: "Meghalaya", cap: "Shillong", bg: "https://images.unsplash.com/photo-1541535881962-3bb380b08458", cities: [{ name: "Shillong", img: "https://picsum.photos/216", places: ["Elephant Falls"], foods: ["Jadoh"], must: "Cherrapunji drive." }] },
+            { name: "Mizoram", cap: "Aizawl", bg: "https://images.unsplash.com/photo-1621255554622-c32f8193856d", cities: [{ name: "Aizawl", img: "https://picsum.photos/217", places: ["Solomon Temple"], foods: ["Bai"], must: "View from Durtlang Hills." }] },
+            { name: "Nagaland", cap: "Kohima", bg: "https://images.unsplash.com/photo-1588147361603-99933618f096", cities: [{ name: "Kohima", img: "https://picsum.photos/218", places: ["War Cemetery"], foods: ["Axone"], must: "Hornbill Festival." }] },
+            { name: "Odisha", cap: "Bhubaneswar", bg: "https://images.unsplash.com/photo-1599388144807-6a9c1e28507a", cities: [{ name: "Puri", img: "https://picsum.photos/219", places: ["Jagannath Temple"], foods: ["Chenna Poda"], must: "Puri Beach sunset." }] },
+            { name: "Punjab", cap: "Chandigarh", bg: "https://images.unsplash.com/photo-1514222139-b576bb5ce003", cities: [{ name: "Amritsar", img: "https://picsum.photos/220", places: ["Golden Temple"], foods: ["Lassi"], must: "Golden Temple darshan." }] },
+            { name: "Rajasthan", cap: "Jaipur", bg: "https://images.unsplash.com/photo-1477587458883-47145ed94245", cities: [{ name: "Jaipur", img: "https://picsum.photos/221", places: ["Amer Fort", "Hawa Mahal"], foods: ["Dal Baati"], must: "Amer Fort light show." }] },
+            { name: "Sikkim", cap: "Gangtok", bg: "https://images.unsplash.com/photo-1589136142558-94696b6e5304", cities: [{ name: "Gangtok", img: "https://picsum.photos/222", places: ["Nathula Pass"], foods: ["Thukpa"], must: "Tsomgo Lake view." }] },
+            { name: "Tamil Nadu", cap: "Chennai", bg: "https://images.unsplash.com/photo-1582510003544-4d00b7f74220", cities: [{ name: "Madurai", img: "https://picsum.photos/223", places: ["Meenakshi Temple"], foods: ["Jigarthanda"], must: "Meenakshi Temple Aarti." }] },
+            { name: "Telangana", cap: "Hyderabad", bg: "https://images.unsplash.com/photo-1590050752117-238cb0fb12b1", cities: [{ name: "Hyderabad", img: "https://picsum.photos/224", places: ["Charminar", "Golconda"], foods: ["Biryani", "Haleem"], must: "Charminar night market." }] },
+            { name: "Tripura", cap: "Agartala", bg: "https://images.unsplash.com/photo-1622329761350-f823f66f9765", cities: [{ name: "Agartala", img: "https://picsum.photos/225", places: ["Ujjayanta Palace"], foods: ["Berma"], must: "Unakoti carvings." }] },
+            { name: "Uttar Pradesh", cap: "Lucknow", bg: "https://images.unsplash.com/photo-1564507592333-c60657eea523", cities: [{ name: "Varanasi", img: "https://picsum.photos/226", places: ["Kashi Vishwanath"], foods: ["Banarasi Pan"], must: "Ganga Aarti sunset." }] },
+            { name: "Uttarakhand", cap: "Dehradun", bg: "https://images.unsplash.com/photo-1519832727645-348af4b9758a", cities: [{ name: "Rishikesh", img: "https://picsum.photos/227", places: ["Laxman Jhula"], foods: ["Aloo Poori"], must: "River Rafting trip." }] },
+            { name: "West Bengal", cap: "Kolkata", bg: "https://images.unsplash.com/photo-1558431382-bb7218352e42", cities: [{ name: "Kolkata", img: "https://picsum.photos/228", places: ["Victoria Memorial"], foods: ["Sandesh"], must: "Howrah Bridge night view." }] },
+            { name: "Ladakh", cap: "Leh", bg: "https://images.unsplash.com/photo-1581791534721-e599df4417f7", cities: [{ name: "Leh", img: "https://picsum.photos/229", places: ["Pangong Lake"], foods: ["Skyu"], must: "Khardung La Pass." }] }
+        ];
+
+        const listContainer = document.getElementById('states-list');
+        stateData.forEach(state => {
+            const li = document.createElement('li');
+            li.className = "p-4 bg-white hover:bg-orange-50 rounded-2xl transition cursor-pointer border border-gray-100 shadow-sm mb-1 group";
+            li.onclick = () => openCities(state);
+            li.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-gray-700 group-hover:text-orange-600 text-sm">${state.name}</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-gray-300 group-hover:text-orange-500"></i>
+                </div>
+                <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mt-1">Cap: ${state.cap}</p>
+            `;
+            listContainer.appendChild(li);
+        });
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(p => p.classList.add('hidden-view'));
+            document.getElementById(pageId).classList.remove('hidden-view');
+        }
+
+        function openCities(state) {
+            showPage('cities-view');
+            document.getElementById('display-state-name').innerText = state.name;
+            document.getElementById('display-state-capital').innerText = "Capital: " + state.cap;
+            document.getElementById('state-bg-image').src = state.bg;
+            const grid = document.getElementById('cities-grid');
+            grid.innerHTML = '';
+            state.cities.forEach(city => {
+                const card = document.createElement('div');
+                card.className = "bg-white/10 backdrop-blur-md p-6 rounded-[40px] border border-white/20 hover:bg-orange-600 transition group cursor-pointer flex items-center shadow-lg";
+                card.onclick = (e) => { e.stopPropagation(); openDetails(city); };
+                card.innerHTML = `<div class="w-16 h-16 rounded-full overflow-hidden border-2 border-white/50 mr-4 shadow-lg"><img src="${city.img}" class="w-full h-full object-cover"></div><div><h4 class="text-xl font-black text-white italic uppercase tracking-tighter">${city.name}</h4><p class="text-white/40 group-hover:text-white/80 text-[10px] font-bold uppercase tracking-widest">Heritage Guide</p></div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function openDetails(city) {
+            showPage('details-view');
+            document.getElementById('display-city-title').innerText = city.name;
+            document.getElementById('list-places').innerHTML = city.places.map(p => `<li><i class="fa-solid fa-location-dot text-orange-500 mr-2"></i> ${p}</li>`).join('');
+            document.getElementById('list-foods').innerHTML = city.foods.map(f => `<li><i class="fa-solid fa-utensils text-yellow-500 mr-2"></i> ${f}</li>`).join('');
+            document.getElementById('visit-info').innerText = city.must;
+        }
+    </script>
+</body>
+</html>
