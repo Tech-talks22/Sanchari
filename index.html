@@ -308,8 +308,8 @@ header{
 
   <nav class="nav-links">
     <a class="nav-link active" href="#">Map</a>
-    <a class="nav-link" href="https://www.openstreetmap.org" target="_blank">Edit</a>
-    <a class="nav-link" href="https://wiki.openstreetmap.org/wiki/India" target="_blank">Wiki</a>
+    <a class="nav-link" href="https://www.OpenStreetMap.org" target="_blank">Edit</a>
+    <a class="nav-link" href="https://wiki.OpenStreetMap.org/wiki/India" target="_blank">Wiki</a>
     <a class="nav-link" href="https://community.osm.be/resources/asia/india" target="_blank">Community</a>
   </nav>
 </header>
@@ -323,10 +323,10 @@ header{
 
     <div class="osm-hero">
       <h1>OpenStreetMap <strong>India</strong></h1>
-      <p>Join the volunteer community of citizens crowdsourcing a free and open source map of India using the <a href="https://www.openstreetmap.org" target="_blank">OpenStreetMap Project</a>.</p>
+      <p>Join the volunteer community of citizens crowdsourcing a free and open source map of India using the <a href="https://www.OpenStreetMap.org" target="_blank">OpenStreetMap Project</a>.</p>
       <div class="hero-btns">
-        <a class="hbtn hbtn-primary" href="https://www.openstreetmap.org/edit" target="_blank">Edit the map</a>
-        <a class="hbtn hbtn-secondary" href="https://wiki.openstreetmap.org/wiki/India" target="_blank">Mapping wiki</a>
+        <a class="hbtn hbtn-primary" href="https://www.OpenStreetMap.org/edit" target="_blank">Edit the map</a>
+        <a class="hbtn hbtn-secondary" href="https://wiki.OpenStreetMap.org/wiki/India" target="_blank">Mapping wiki</a>
         <a class="hbtn hbtn-secondary" href="https://community.osm.be/resources/asia/india" target="_blank">Join community</a>
       </div>
     </div>
@@ -369,7 +369,7 @@ header{
 
     <hr class="divider">
     <div style="font-size:0.72rem;color:#999;line-height:1.6;">
-      Map data © <a href="https://www.openstreetmap.org/copyright" style="color:var(--osm-blue);">OpenStreetMap contributors</a><br>
+      Map data © <a href="https://www.OpenStreetMap.org/copyright" style="color:var(--osm-blue);">OpenStreetMap contributors</a><br>
       Available under <a href="https://opendatacommons.org/licenses/odbl/" style="color:var(--osm-blue);">ODbL license</a>
     </div>
   </div>
@@ -479,11 +479,11 @@ header{
 
 <!-- Bottom bar -->
 <div class="attr-bar">
-  <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors</span>
+  <span>© <a href="https://www.OpenStreetMap.org/copyright" target="_blank">OpenStreetMap</a> contributors</span>
   <span>|</span>
-  <a href="https://www.openstreetmap.org/fixthemap" target="_blank">Fix the map</a>
+  <a href="https://www.OpenStreetMap.org/fixthemap" target="_blank">Fix the map</a>
   <span>|</span>
-  <a href="https://wiki.openstreetmap.org/wiki/India" target="_blank">Wiki</a>
+  <a href="https://wiki.OpenStreetMap.org/wiki/India" target="_blank">Wiki</a>
   <span style="margin-left:auto;display:flex;align-items:center;gap:10px;">
     <a onclick="showDeployInfo()" href="#" style="color:#7ebc6f;font-weight:600;" onclick="event.preventDefault()">🌐 Deploy</a>
     <span id="coordBar" style="font-family:monospace;"></span>
@@ -508,7 +508,7 @@ const PLACES = [
   {name:'Kaziranga',state:'Assam',icon:'🦏',color:'#e8f8e0',lat:26.5775,lng:93.1710,zoom:11,desc:'UNESCO — One-horned Rhinoceros National Park'},
 ];
 
-// ── MAP INIT from URL hash (like openstreetmap.in) ─────────────────────────
+// ── MAP INIT from URL hash (like OpenStreetMap.in) ─────────────────────────
 function getHashView() {
   const h = window.location.hash.replace('#','');
   const p = h.split('/');
@@ -527,7 +527,7 @@ const map = L.map('map', {
 });
 
 // ── TILE LAYERS ────────────────────────────────────────────────────────────
-let tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+let tileLayer = L.tileLayer('https://{s}.tile.OpenStreetMap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
 let isSatellite = false;
 
 // ── SYNC URL HASH (exactly like OSM) ─────────────────────────────────────
@@ -1096,7 +1096,7 @@ function showSugg(q) {
 
   // Then hit Nominatim after 400ms debounce
   searchTimer = setTimeout(() => {
-    fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=in&format=json&limit=6&addressdetails=1`, {
+    fetch(`https://nominatim.OpenStreetMap.org/search?q=${encodeURIComponent(q)}&countrycodes=in&format=json&limit=6&addressdetails=1`, {
       headers: { 'Accept-Language': 'en' }
     })
     .then(r => r.json())
@@ -1188,7 +1188,7 @@ function doSearch() {
 
   // Fallback to Nominatim
   document.getElementById('searchInput').placeholder = 'Searching...';
-  fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=in&format=json&limit=1`, {
+  fetch(`https://nominatim.OpenStreetMap.org/search?q=${encodeURIComponent(q)}&countrycodes=in&format=json&limit=1`, {
     headers: { 'Accept-Language': 'en' }
   })
   .then(r => r.json())
@@ -1226,7 +1226,7 @@ function copyCoords() {
 }
 function osmLink() {
   if (clickedLatLng) {
-    window.open(`https://www.openstreetmap.org/?mlat=${clickedLatLng.lat}&mlon=${clickedLatLng.lng}&zoom=${map.getZoom()}`, '_blank');
+    window.open(`https://www.OpenStreetMap.org/?mlat=${clickedLatLng.lat}&mlon=${clickedLatLng.lng}&zoom=${map.getZoom()}`, '_blank');
   }
 }
 
@@ -1235,7 +1235,7 @@ function osmLink() {
 const BASE_LAYERS = [
   {
     id:'streets', label:'Streets', icon:'🛣️',
-    url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    url:'https://{s}.tile.OpenStreetMap.org/{z}/{x}/{y}.png',
     opts:{maxZoom:19, attribution:'© OpenStreetMap'}
   },
   {
