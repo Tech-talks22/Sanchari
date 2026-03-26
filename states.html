@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchari | States Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF6B00;
+            --gold: #FFD700;
+            --deep: #0A0A0F;
+            --panel: #0F0F18;
+            --panel2: #13131E;
+            --border: rgba(255,107,0,0.15);
+            --text: #E8E0D0;
+            --muted: rgba(255,255,255,0.35);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* FIX 1: reset list bullets on ul/li */
+        ul { list-style: none; padding: 0; margin: 0; }
+
+        body {
+            background: var(--deep);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        /* FIX 2: scrollbar with track */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--saffron); border-radius: 4px; }
+
+        /* ── HEADER ── */
+        header {
+            height: 58px;
+            background: rgba(10,10,15,0.98);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.35rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FF6B00, #FFD700, #FF6B00);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        @keyframes shimmer { 0%{background-position:0% center} 100%{background-position:200% center} }
+
+        .btn-home {
+            background: linear-gradient(135deg, var(--saffron), #e85000);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            padding: 7px 18px;
+            border-radius: 30px;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+        .btn-home:hover { opacity: 0.85; }
+
+        /* ── LAYOUT ── */
+        .body-wrap { display: flex; flex: 1; overflow: hidden; }
+
+        /* ── SIDEBAR ── */
+        aside {
+            width: 280px;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .search-wrap {
+            padding: 10px;
+            background: var(--panel2);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .search-wrap input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,107,0,0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.75rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-wrap input:focus { border-color: var(--saffron); }
+        .search-wrap input::placeholder { color: var(--muted); }
+
+        /* FIX 3: sidebar-scroll needs min-height:0 to actually scroll in flex */
+        .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+
+        /* ── DROPDOWNS ── */
+        .dd-section { border-bottom: 1px solid var(--border); }
+        .dd-btn {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: background 0.2s;
+        }
+        .dd-btn.saffron { background: linear-gradient(90deg,rgba(255,107,0,0.9),rgba(232,80,0,0.9)); }
+        .dd-btn.slate   { background: rgba(255,255,255,0.04); }
+        .dd-btn.saffron:hover { background: linear-gradient(90deg,#FF6B00,#e85000); }
+        .dd-btn.slate:hover   { background: rgba(255,255,255,0.07); }
+        .dd-btn .arrow  { font-size: 0.55rem; transition: transform 0.3s; }
+        .dd-section.open .dd-btn .arrow { transform: rotate(180deg); }
+
+        .dd-list {
+            max-height: 0;
+            overflow: hidden;
+            background: var(--panel2);
+            transition: max-height 0.4s ease;
+        }
+        .dd-section.open .dd-list { max-height: 2000px; overflow-y: auto; }
+
+        /* ── STATE ITEMS ── */
+        .state-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            cursor: pointer;
+            transition: background 0.18s;
+            /* FIX 4: ensure no bullet, no default li styling */
+            list-style: none;
+            text-decoration: none;
+        }
+        .state-item:hover        { background: rgba(255,107,0,0.08); }
+        .state-item.active       { background: rgba(255,107,0,0.18); border-left: 2px solid var(--saffron); }
+        .state-item:hover .si-name,
+        .state-item.active .si-name { color: var(--saffron); }
+        .si-name {
+            font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: rgba(255,255,255,0.8); transition: color 0.2s;
+        }
+        .si-cap  { font-size: 0.6rem; color: var(--muted); margin-top: 2px; }
+        .si-cap b { color: var(--saffron); margin-right: 3px; }
+        .si-arr  { font-size: 0.55rem; color: rgba(255,255,255,0.15); flex-shrink: 0; }
+        .state-item:hover .si-arr,
+        .state-item.active .si-arr { color: var(--saffron); }
+
+        .cbadge {
+            background: rgba(255,107,0,0.25);
+            border: 1px solid rgba(255,107,0,0.4);
+            border-radius: 10px; padding: 1px 7px;
+            font-size: 0.58rem; color: var(--gold); margin-left: 6px;
+        }
+
+        /* ── MAIN AREA ── */
+        /* FIX 5: main must be position:relative for welcome absolute centering */
+        main {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            background: var(--deep);
+            position: relative;
+        }
+
+        /* FIX 6: welcome screen - use fixed inset so it works with overflow:auto parent */
+        #welcome {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            pointer-events: none;
+        }
+        #welcome i  { font-size: 5rem; color: rgba(255,107,0,0.12); }
+        #welcome h2 {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.4rem; color: rgba(255,255,255,0.08);
+            letter-spacing: 0.2em;
+        }
+        #welcome p  { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; }
+
+        #content { display: none; padding: 36px 40px 60px; }
+        #content.visible { display: block; }
+
+        .state-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg,#fff 0%,rgba(255,244,224,0.65) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+        .state-capital {
+            font-size: 0.7rem; font-weight: 700;
+            letter-spacing: 0.35em; color: var(--saffron);
+            text-transform: uppercase; margin-top: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .state-capital::before {
+            content: ''; display: inline-block;
+            width: 24px; height: 2px; background: var(--saffron);
+        }
+        .dist-count {
+            display: inline-block; margin-top: 6px;
+            font-size: 0.62rem; color: rgba(255,255,255,0.3);
+            letter-spacing: 0.2em; text-transform: uppercase;
+        }
+
+        .dist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(155px,1fr));
+            gap: 10px;
+            margin-top: 28px;
+        }
+        .dist-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 18px 14px;
+            text-align: center;
+            font-size: 0.72rem; font-weight: 700;
+            letter-spacing: 0.07em; text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+            cursor: pointer;
+            transition: all 0.22s;
+            /* FIX 7: position needed for ::before z-index to work */
+            position: relative;
+            overflow: hidden;
+            /* FIX 8: prevent text selection on click */
+            user-select: none;
+        }
+        .dist-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg,rgba(255,107,0,0.1),transparent);
+            opacity: 0; transition: opacity 0.25s;
+        }
+        .dist-card:hover {
+            border-color: rgba(255,107,0,0.45);
+            color: #fff;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .dist-card:hover::before { opacity: 1; }
+        .dist-card span { position: relative; z-index: 1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <span class="logo" onclick="location.href='home.html'">SANCHARI</span>
+    <a href="home.html" class="btn-home">
+        <i class="fa-solid fa-house"></i>Home
+    </a>
+</header>
+
+<div class="body-wrap">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside>
+        <div class="search-wrap">
+            <input type="text" id="searchBox" placeholder="🔍  Search state / UT...">
+        </div>
+        <div class="sidebar-scroll">
+
+            <!-- States -->
+            <div class="dd-section open" id="dd-states">
+                <button class="dd-btn saffron" onclick="toggleDD('dd-states')">
+                    <span>
+                        <i class="fa-solid fa-map" style="margin-right:8px;opacity:0.8;"></i>
+                        Indian States
+                        <span class="cbadge" id="sc">28</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <ul class="dd-list" id="states-list"></ul>
+            </div>
+
+            <!-- UTs -->
+            <div class="dd-section" id="dd-uts">
+                <button class="dd-btn slate" onclick="toggleDD('dd-uts')">
+                    <span>
+                        <i class="fa-solid fa-landmark" style="margin-right:8px;opacity:0.8;"></i>
+                        Union Territories
+                        <span class="cbadge" id="uc">8</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <ul class="dd-list" id="uts-list"></ul>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- ═══ MAIN ═══ -->
+    <main>
+        <div id="welcome">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <h2>Select a State</h2>
+            <p>Click any state or UT from the sidebar</p>
+        </div>
+        <div id="content">
+            <div class="state-title"   id="st-name"></div>
+            <div class="state-capital" id="st-cap"></div>
+            <span class="dist-count"   id="st-dc"></span>
+            <div class="dist-grid"     id="dist-grid"></div>
+        </div>
+    </main>
+</div>
+
+<script>
+var statesData=[
+  {name:"Andhra Pradesh",cap:"Amaravati",districts:["Anantapur","Chittoor","East Godavari","Guntur","Krishna","Kurnool","Prakasam","Srikakulam","Sri Potti Sriramulu Nellore","Visakhapatnam","Vizianagaram","West Godavari","YSR Kadapa","Parvathipuram Manyam","Alluri Sitharama Raju","Anakapalli","Kakinada","Dr. B.R. Ambedkar Konaseema","Eluru","NTR","Bapatla","Palnadu","Nandyal","Sri Sathya Sai","Annamayya","Tirupati","Markapuram","Polavaram"]},
+  {name:"Arunachal Pradesh",cap:"Itanagar",districts:["Anjaw","Changlang","East Kameng","East Siang","Itanagar Capital Complex","Kamle","Kra Daadi","Kurung Kumey","Lepa Rada","Lohit","Longding","Lower Dibang Valley","Lower Siang","Lower Subansiri","Namsai","Pakke Kessang","Papum Pare","Shi Yomi","Siang","Tawang","Tirap","Upper Dibang Valley","Upper Siang","Upper Subansiri","West Kameng","West Siang","Keyi Panyor","Bicthom"]},
+  {name:"Assam",cap:"Dispur",districts:["Bajali","Baksa","Barpeta","Biswanath","Bongaigaon","Cachar","Charaideo","Chirang","Darrang","Dhemaji","Dhubri","Dibrugarh","Dima Hasao","Goalpara","Golaghat","Hailakandi","Hojai","Jorhat","Kamrup","Kamrup Metropolitan","Karbi Anglong","Karimganj","Kokrajhar","Lakhimpur","Majuli","Morigaon","Nagaon","Nalbari","Sivasagar","Sonitpur","South Salmara-Mankachar","Tinsukia","Udalguri","West Karbi Anglong","Tamulpur"]},
+  {name:"Bihar",cap:"Patna",districts:["Araria","Arwal","Aurangabad","Banka","Begusarai","Bhagalpur","Bhojpur","Buxar","Darbhanga","East Champaran","Gaya","Gopalganj","Jamui","Jehanabad","Kaimur","Katihar","Khagaria","Kishanganj","Lakhisarai","Madhepura","Madhubani","Munger","Muzaffarpur","Nalanda","Nawada","Patna","Purnia","Rohtas","Saharsa","Samastipur","Saran","Sheikhpura","Sheohar","Sitamarhi","Siwan","Supaul","Vaishali","West Champaran"]},
+  {name:"Chhattisgarh",cap:"Raipur",districts:["Balod","Baloda Bazar-Bhatapara","Balrampur","Bastar","Bemetara","Bijapur","Bilaspur","Dantewada","Dhamtari","Durg","Gariaband","Gaurela-Pendra-Marwahi","Janjgir-Champa","Jashpur","Kabirdham","Kanker","Kondagaon","Korba","Koriya","Mahasamund","Manendragarh-Chirmiri-Bharatpur","Mohla-Manpur-Ambagarh Chowk","Mungeli","Narayanpur","Raigarh","Raipur","Rajnandgaon","Sarangarh-Bilaigarh","Sakti","Sukma","Surajpur","Surguja","Khairagarh-Chhuikhadan-Gandai"]},
+  {name:"Goa",cap:"Panaji",districts:["North Goa","South Goa"]},
+  {name:"Gujarat",cap:"Gandhinagar",districts:["Ahmedabad","Amreli","Anand","Aravalli","Banaskantha","Bharuch","Bhavnagar","Botad","Chhota Udepur","Dahod","Dang","Devbhumi Dwarka","Gandhinagar","Gir Somnath","Jamnagar","Junagadh","Kheda","Kutch","Mahisagar","Mehsana","Morbi","Narmada","Navsari","Panchmahal","Patan","Porbandar","Rajkot","Sabarkantha","Surat","Surendranagar","Tapi","Vadodara","Valsad"]},
+  {name:"Haryana",cap:"Chandigarh",districts:["Ambala","Bhiwani","Charkhi Dadri","Faridabad","Fatehabad","Gurugram","Hisar","Jhajjar","Jind","Kaithal","Karnal","Kurukshetra","Mahendragarh","Nuh","Palwal","Panchkula","Panipat","Rewari","Rohtak","Sirsa","Sonipat","Yamunanagar"]},
+  {name:"Himachal Pradesh",cap:"Shimla",districts:["Bilaspur","Chamba","Hamirpur","Kangra","Kinnaur","Kullu","Lahaul and Spiti","Mandi","Shimla","Sirmaur","Solan","Una"]},
+  {name:"Jharkhand",cap:"Ranchi",districts:["Bokaro","Chatra","Deoghar","Dhanbad","Dumka","East Singhbhum","Garhwa","Giridih","Godda","Gumla","Hazaribagh","Jamtara","Khunti","Koderma","Latehar","Lohardaga","Pakur","Palamu","Ramgarh","Ranchi","Sahibganj","Seraikela-Kharsawan","Simdega","West Singhbhum"]},
+  {name:"Karnataka",cap:"Bengaluru",districts:["Bagalkot","Ballari","Belagavi","Bengaluru Rural","Bengaluru Urban","Bidar","Chamarajanagar","Chikkaballapur","Chikkamagaluru","Chitradurga","Dakshina Kannada","Davanagere","Dharwad","Gadag","Hassan","Haveri","Kalaburagi","Kodagu","Kolar","Koppal","Mandya","Mysuru","Raichur","Ramanagara","Shivamogga","Tumakuru","Udupi","Uttara Kannada","Vijayapura","Yadgir","Vijayanagara"]},
+  {name:"Kerala",cap:"Thiruvananthapuram",districts:["Alappuzha","Ernakulam","Idukki","Kannur","Kasaragod","Kollam","Kottayam","Kozhikode","Malappuram","Palakkad","Pathanamthitta","Thiruvananthapuram","Thrissur","Wayanad"]},
+  {name:"Madhya Pradesh",cap:"Bhopal",districts:["Agar Malwa","Alirajpur","Anuppur","Ashoknagar","Balaghat","Barwani","Betul","Bhind","Bhopal","Burhanpur","Chhatarpur","Chhindwara","Damoh","Datia","Dewas","Dhar","Dindori","Guna","Gwalior","Harda","Narmadapuram","Indore","Jabalpur","Jhabua","Katni","Khandwa","Khargone","Mandla","Mandsaur","Morena","Narsinghpur","Neemuch","Niwari","Panna","Raisen","Rajgarh","Ratlam","Rewa","Sagar","Satna","Sehore","Seoni","Shahdol","Shajapur","Sheopur","Shivpuri","Sidhi","Singrauli","Tikamgarh","Ujjain","Umaria","Vidisha","Mauganj","Maihar","Pandhurna"]},
+  {name:"Maharashtra",cap:"Mumbai",districts:["Ahmednagar","Akola","Amravati","Beed","Bhandara","Buldhana","Chandrapur","Chhatrapati Sambhajinagar","Dhule","Gadchiroli","Gondia","Hingoli","Jalgaon","Jalna","Kolhapur","Latur","Mumbai City","Mumbai Suburban","Nagpur","Nanded","Nandurbar","Nashik","Osmanabad","Palghar","Parbhani","Pune","Raigad","Ratnagiri","Sangli","Satara","Sindhudurg","Solapur","Thane","Wardha","Washim","Yavatmal"]},
+  {name:"Manipur",cap:"Imphal",districts:["Bishnupur","Chandel","Churachandpur","Imphal East","Imphal West","Jiribam","Kakching","Kamjong","Kangpokpi","Noney","Pherzawl","Senapati","Tamenglong","Tengnoupal","Thoubal","Ukhrul"]},
+  {name:"Meghalaya",cap:"Shillong",districts:["East Garo Hills","East Jaintia Hills","East Khasi Hills","Eastern West Khasi Hills","North Garo Hills","Ri Bhoi","South Garo Hills","South West Garo Hills","South West Khasi Hills","West Garo Hills","West Jaintia Hills","West Khasi Hills"]},
+  {name:"Mizoram",cap:"Aizawl",districts:["Aizawl","Champhai","Hnahthial","Khawzawl","Kolasib","Lawngtlai","Lunglei","Mamit","Saiha","Saitual","Serchhip"]},
+  {name:"Nagaland",cap:"Kohima",districts:["Chümoukedima","Dimapur","Kiphire","Kohima","Longleng","Mokokchung","Mon","Niuland","Noklak","Peren","Phek","Shamator","Tseminyu","Tuensang","Wokha","Zunheboto"]},
+  {name:"Odisha",cap:"Bhubaneswar",districts:["Angul","Balangir","Balasore","Bargarh","Bhadrak","Boudh","Cuttack","Deogarh","Dhenkanal","Gajapati","Ganjam","Jagatsinghpur","Jajpur","Jharsuguda","Kalahandi","Kandhamal","Kendrapara","Kendujhar","Khordha","Koraput","Malkangiri","Mayurbhanj","Nabarangpur","Nayagarh","Nuapada","Puri","Rayagada","Sambalpur","Subarnapur","Sundargarh"]},
+  {name:"Punjab",cap:"Chandigarh",districts:["Amritsar","Barnala","Bathinda","Faridkot","Fatehgarh Sahib","Fazilka","Ferozepur","Gurdaspur","Hoshiarpur","Jalandhar","Kapurthala","Ludhiana","Malerkotla","Mansa","Moga","Muktsar","Pathankot","Patiala","Rupnagar","Sahibzada Ajit Singh Nagar","Sangrur","Shahid Bhagat Singh Nagar","Tarn Taran"]},
+  {name:"Rajasthan",cap:"Jaipur",districts:["Ajmer","Alwar","Anupgarh","Balotra","Banswara","Baran","Barmer","Beawar","Bharatpur","Bhilwara","Bikaner","Bundi","Chittorgarh","Churu","Dausa","Deeg","Dholpur","Didwana-Kuchaman","Dudhu","Dungarpur","Phalodi","Ganganagar","Gangapur City","Hanumangarh","Jaipur","Jaipur Rural","Jaisalmer","Jalore","Jhalawar","Jhunjhunu","Jodhpur","Jodhpur Rural","Kekri","Karauli","Khairthal-Tijara","Kota","Nagaur","Pali","Neem Ka Thana","Pratapgarh","Rajsamand","Salumbar","Sanchore","Sawai Madhopur","Shahpura","Sikar","Sirohi","Tonk","Udaipur","Kotputli-Behror"]},
+  {name:"Sikkim",cap:"Gangtok",districts:["Gangtok","Gyalshing","Namchi","Pakyong","Soreng","Mangan"]},
+  {name:"Tamil Nadu",cap:"Chennai",districts:["Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri","Dindigul","Erode","Kallakurichi","Kancheepuram","Kanyakumari","Karur","Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakal","Nilgiris","Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"]},
+  {name:"Telangana",cap:"Hyderabad",districts:["Adilabad","Bhadradri Kothagudem","Hanumakonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Kumuram Bheem Asifabad","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Rangareddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"]},
+  {name:"Tripura",cap:"Agartala",districts:["Dhalai","Gomati","Khowai","North Tripura","Sepahijala","South Tripura","Unakoti","West Tripura"]},
+  {name:"Uttar Pradesh",cap:"Lucknow",districts:["Agra","Aligarh","Ambedkar Nagar","Amethi","Amroha","Auraiya","Ayodhya","Azamgarh","Baghpat","Bahraich","Ballia","Balrampur","Banda","Barabanki","Bareilly","Basti","Bhadohi","Bijnor","Budaun","Bulandshahr","Chandauli","Chitrakoot","Deoria","Etah","Etawah","Farrukhabad","Fatehpur","Firozabad","Gautam Buddha Nagar","Ghaziabad","Ghazipur","Gonda","Gorakhpur","Hamirpur","Hapur","Hardoi","Hathras","Jalaun","Jaunpur","Jhansi","Kannauj","Kanpur Dehat","Kanpur Nagar","Kasganj","Kaushambi","Kheri","Kushinagar","Lalitpur","Lucknow","Maharajganj","Mahoba","Mainpuri","Mathura","Mau","Meerut","Mirzapur","Moradabad","Muzaffarnagar","Pilibhit","Pratapgarh","Prayagraj","Raebareli","Rampur","Saharanpur","Sambhal","Sant Kabir Nagar","Shahjahanpur","Shamli","Shravasti","Siddharthnagar","Sitapur","Sonbhadra","Sultanpur","Unnao","Varanasi"]},
+  {name:"Uttarakhand",cap:"Dehradun",districts:["Almora","Bageshwar","Chamoli","Champawat","Dehradun","Haridwar","Nainital","Pauri Garhwal","Pithoragarh","Rudraprayag","Tehri Garhwal","Udham Singh Nagar","Uttarkashi"]},
+  {name:"West Bengal",cap:"Kolkata",districts:["Alipurduar","Bankura","Birbhum","Cooch Behar","Dakshin Dinajpur","Darjeeling","Hooghly","Howrah","Jalpaiguri","Jhargram","Kalimpong","Kolkata","Malda","Murshidabad","Nadia","North 24 Parganas","Paschim Bardhaman","Paschim Medinipur","Purba Bardhaman","Purba Medinipur","Purulia","South 24 Parganas","Uttar Dinajpur","Sundarbans","Ichhamati","Basirhat","Ranaghat","Bishnupur","Jangipur","Behrampur"]}
+];
+
+var utsData=[
+  {name:"Andaman & Nicobar",cap:"Port Blair",districts:["Nicobar","North and Middle Andaman","South Andaman"]},
+  {name:"Chandigarh",cap:"Chandigarh",districts:["Chandigarh"]},
+  {name:"Dadra & Nagar Haveli and Daman & Diu",cap:"Daman",districts:["Dadra and Nagar Haveli","Daman","Diu"]},
+  {name:"Lakshadweep",cap:"Kavaratti",districts:["Lakshadweep"]},
+  {name:"Delhi",cap:"New Delhi",districts:["Central Delhi","East Delhi","New Delhi","North Delhi","North East Delhi","North West Delhi","Shahdara","South Delhi","South East Delhi","South West Delhi","West Delhi"]},
+  {name:"Puducherry",cap:"Puducherry",districts:["Karaikal","Mahe","Puducherry","Yanam"]},
+  {name:"Jammu & Kashmir",cap:"Srinagar / Jammu",districts:["Anantnag","Bandipora","Baramulla","Budgam","Doda","Ganderbal","Jammu","Kathua","Kishtwar","Kulgam","Kupwara","Poonch","Pulwama","Rajouri","Ramban","Reasi","Samba","Shopian","Srinagar","Udhampur"]},
+  {name:"Ladakh",cap:"Leh",districts:["Kargil","Leh"]}
+];
+
+/* ── SHOW STATE ── */
+function showState(item) {
+    document.getElementById('welcome').style.display = 'none';
+    document.getElementById('content').classList.add('visible');
+    document.getElementById('st-name').textContent = item.name;
+    document.getElementById('st-cap').textContent  = 'Capital : ' + item.cap;
+    document.getElementById('st-dc').textContent   = item.districts.length + ' Districts';
+
+    var grid = document.getElementById('dist-grid');
+    grid.innerHTML = '';
+    item.districts.forEach(function(d) {
+        var card = document.createElement('div');
+        card.className = 'dist-card';
+        card.innerHTML = '<span>' + d + '</span>';
+        card.onclick = function() {
+            location.href = 'districts.html?state=' + encodeURIComponent(item.name) + '&dist=' + encodeURIComponent(d);
+        };
+        grid.appendChild(card);
+    });
+    document.querySelector('main').scrollTop = 0;
+
+    // Save for refresh persistence
+    try { localStorage.setItem('selectedState', JSON.stringify(item)); } catch(e) {}
+}
+
+/* ── DROPDOWN ── */
+function toggleDD(id) {
+    document.getElementById(id).classList.toggle('open');
+}
+
+/* ── BUILD LISTS ── */
+function buildList(data, ulId) {
+    var ul = document.getElementById(ulId);
+    ul.innerHTML = '';
+    data.forEach(function(item) {
+        var li = document.createElement('li');
+        li.className = 'state-item';
+        li.setAttribute('data-search', item.name.toUpperCase());
+        li.innerHTML =
+            '<div><div class="si-name">' + item.name + '</div>' +
+            '<div class="si-cap"><b>Cap:</b> ' + item.cap + '</div></div>' +
+            '<i class="fa-solid fa-chevron-right si-arr"></i>';
+        li.addEventListener('click', function() {
+            document.querySelectorAll('.state-item').forEach(function(x){ x.classList.remove('active'); });
+            li.classList.add('active');
+            showState(item);
+        });
+        ul.appendChild(li);
+    });
+}
+
+/* ── SEARCH ── */
+document.getElementById('searchBox').addEventListener('input', function() {
+    var q = this.value.toUpperCase().trim();
+    var sf = false, uf = false;
+    document.querySelectorAll('#states-list .state-item').forEach(function(li) {
+        var m = !q || li.getAttribute('data-search').indexOf(q) !== -1;
+        li.style.display = m ? '' : 'none';
+        if (m) sf = true;
+    });
+    document.querySelectorAll('#uts-list .state-item').forEach(function(li) {
+        var m = !q || li.getAttribute('data-search').indexOf(q) !== -1;
+        li.style.display = m ? '' : 'none';
+        if (m) uf = true;
+    });
+    if (q) {
+        document.getElementById('dd-states').classList[sf?'add':'remove']('open');
+        document.getElementById('dd-uts').classList[uf?'add':'remove']('open');
+    } else {
+        document.getElementById('dd-states').classList.add('open');
+        document.getElementById('dd-uts').classList.remove('open');
+    }
+});
+
+/* ── INIT ── */
+window.addEventListener('DOMContentLoaded', function() {
+    buildList(statesData, 'states-list');
+    buildList(utsData,    'uts-list');
+    document.getElementById('sc').textContent = statesData.length;
+    document.getElementById('uc').textContent = utsData.length;
+
+    // ✅ home.html lo click chesina state ni ikkade load chesukuntundi
+    try {
+        var saved = localStorage.getItem('selectedState');
+        if (saved) {
+            var p = JSON.parse(saved);
+            // FIX 9: clear after reading so stale state doesn't reload on next fresh visit
+            localStorage.removeItem('selectedState');
+            if (p && p.name && p.districts) {
+                showState(p);
+                // Sidebar lo active highlight
+                document.querySelectorAll('.state-item').forEach(function(li) {
+                    if (li.getAttribute('data-search') === p.name.toUpperCase()) {
+                        li.classList.add('active');
+                        // UT ayite aa dropdown open chey
+                        var parentDD = li.closest('.dd-section');
+                        if (parentDD) parentDD.classList.add('open');
+                    }
+                });
+            }
+        }
+    } catch(e) {}
+});
+</script>
+</body>
+</html>

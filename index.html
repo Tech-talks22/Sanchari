@@ -1,1705 +1,507 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OpenStreetMap India</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-:root{
-  --osm-green:#7ebc6f;
-  --osm-dark:#333;
-  --osm-blue:#0078a8;
-  --osm-light:#f2f2f0;
-  --osm-border:#ccc;
-}
-html,body{height:100%;font-family:'Noto Sans',sans-serif;}
-.ftool-btn{width:42px;height:42px;border:none;border-radius:50%;color:white;font-size:1.2rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.25);transition:transform 0.2s,box-shadow 0.2s;display:flex;align-items:center;justify-content:center;}
-.ftool-btn:hover{transform:scale(1.1);box-shadow:0 4px 14px rgba(0,0,0,0.3);}
-.ftool-btn.active{box-shadow:0 0 0 3px white,0 0 0 5px currentColor;}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchari | Welcome to India</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-/* ── HEADER ── */
-header{
-  position:fixed;top:0;left:0;right:0;z-index:1000;
-  background:#fff;
-  border-bottom:1px solid var(--osm-border);
-  height:50px;
-  display:flex;align-items:center;
-  padding:0 16px;gap:12px;
-  box-shadow:0 1px 4px rgba(0,0,0,0.1);
-}
-.logo-wrap{display:flex;align-items:center;gap:8px;text-decoration:none;flex-shrink:0;}
-.logo-icon{width:36px;height:36px;}
-.logo-text{font-size:1.1rem;font-weight:600;color:var(--osm-dark);}
-.logo-text span{color:var(--osm-green);}
+        :root {
+            --saffron: #FF6B00;
+            --deep-saffron: #E85000;
+            --gold: #FFD700;
+            --cream: #FFF4E0;
+            --maroon: #8B0000;
+            --teal: #008080;
+            --dark: #050505;
+        }
 
-.search-box{
-  flex:1;max-width:500px;
-  display:flex;align-items:center;
-  background:#f8f8f8;
-  border:1px solid var(--osm-border);
-  border-radius:4px;
-  overflow:hidden;
-}
-.search-box input{
-  flex:1;padding:8px 12px;border:none;background:transparent;
-  font-size:0.85rem;color:var(--osm-dark);outline:none;
-  font-family:'Noto Sans',sans-serif;
-}
-.search-box button{
-  padding:8px 14px;background:var(--osm-green);color:white;
-  border:none;cursor:pointer;font-size:0.82rem;font-weight:500;
-  transition:background 0.2s;white-space:nowrap;
-  font-family:'Noto Sans',sans-serif;
-}
-.search-box button:hover{background:#6aaa5a;}
+        body {
+            background: var(--dark);
+            overflow: hidden;
+            height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            cursor: none;
+        }
 
-.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto;}
-.nav-link{
-  padding:6px 10px;font-size:0.78rem;color:var(--osm-dark);
-  text-decoration:none;border-radius:4px;transition:background 0.2s;
-  white-space:nowrap;
-}
-.nav-link:hover{background:var(--osm-light);}
-.nav-link.active{background:var(--osm-light);font-weight:500;}
+        /* ===== CUSTOM CURSOR ===== */
+        .cursor {
+            width: 12px;
+            height: 12px;
+            background: var(--saffron);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: screen;
+        }
+        .cursor-ring {
+            width: 38px;
+            height: 38px;
+            border: 1.5px solid var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.18s ease;
+            opacity: 0.6;
+        }
 
-/* ── MAP ── */
-#map{
-  position:fixed;
-  top:50px;left:0;right:0;bottom:0;
-  z-index:1;
-}
+        /* ===== BACKGROUND ===== */
+        .bg-layer {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 60% at 50% 100%, rgba(255,107,0,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 20% 30%, rgba(255,215,0,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 80% 20%, rgba(0,128,128,0.06) 0%, transparent 60%),
+                #060608;
+        }
 
-/* ── SIDE PANEL (like OSM India) ── */
-.side-panel{
-  position:fixed;
-  top:50px;left:0;bottom:0;
-  width:340px;
-  background:rgba(255,255,255,0.97);
-  border-right:1px solid var(--osm-border);
-  z-index:500;
-  overflow-y:auto;
-  transform:translateX(0);
-  transition:transform 0.3s;
-}
-.side-panel.hidden{transform:translateX(-100%);}
-.side-panel::-webkit-scrollbar{width:4px;}
-.side-panel::-webkit-scrollbar-thumb{background:#ccc;}
+        /* ===== MANDALA / DECORATIVE RING ===== */
+        .mandala-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+        }
+        .mandala-ring svg {
+            animation: mandala-spin 40s linear infinite;
+        }
+        @keyframes mandala-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .mandala-ring-inner svg {
+            animation: mandala-spin-reverse 25s linear infinite;
+        }
+        @keyframes mandala-spin-reverse {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
 
-.panel-inner{padding:24px 20px;}
+        /* ===== PARTICLES ===== */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 3;
+        }
 
-/* OSM India hero text */
-.osm-hero{margin-bottom:20px;}
-.osm-hero h1{
-  font-size:1.6rem;font-weight:300;color:var(--osm-dark);
-  line-height:1.3;margin-bottom:4px;
-}
-.osm-hero h1 strong{font-weight:600;color:var(--osm-green);}
-.osm-hero p{font-size:0.82rem;color:#666;line-height:1.6;margin-bottom:12px;}
-.osm-hero a{color:var(--osm-blue);}
+        /* ===== SCENE WRAPPER ===== */
+        .scene {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
 
-.hero-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
-.hbtn{
-  padding:7px 14px;border-radius:4px;
-  font-size:0.78rem;font-weight:500;
-  text-decoration:none;cursor:pointer;border:none;
-  font-family:'Noto Sans',sans-serif;transition:all 0.2s;
-}
-.hbtn-primary{background:var(--osm-green);color:white;}
-.hbtn-primary:hover{background:#6aaa5a;}
-.hbtn-secondary{background:transparent;border:1px solid var(--osm-border);color:var(--osm-dark);}
-.hbtn-secondary:hover{background:var(--osm-light);}
+        /* ===== GIRL ===== */
+        .girl-wrap {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            height: 72vh;
+            opacity: 0;
+            animation: girl-rise 1.4s cubic-bezier(0.22,1,0.36,1) 0.6s forwards;
+        }
+        .girl-wrap img {
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 40px rgba(255,107,0,0.35));
+        }
+        @keyframes girl-rise {
+            0% { opacity: 0; transform: translateX(-50%) translateY(60px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
 
-.divider{border:none;border-top:1px solid var(--osm-border);margin:16px 0;}
+        /* ===== MONUMENTS – ORBITAL BLOOM ===== */
+        .monument {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 20;
+            opacity: 0;
+            transform-origin: center center;
+        }
 
-/* Stats bar */
-.stats-bar{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;
-  margin-bottom:16px;
-}
-.stat-box{
-  background:var(--osm-light);border-radius:4px;
-  padding:10px 12px;text-align:center;
-}
-.stat-num{font-size:1.2rem;font-weight:600;color:var(--osm-green);}
-.stat-lbl{font-size:0.7rem;color:#666;margin-top:2px;}
+        /* Taj Mahal – bottom left */
+        .mon-taj {
+            width: 200px;
+            animation: bloom-taj 1.1s cubic-bezier(0.175,0.885,0.32,1.275) 1.0s forwards;
+        }
+        @keyframes bloom-taj {
+            0%   { opacity:0; transform: translate(-50%,-50%) scale(0.3) rotate(-25deg); }
+            100% { opacity:1; transform: translate(-380%, 30%) scale(1) rotate(-8deg); }
+        }
 
-/* Explore section */
-.section-title{
-  font-size:0.75rem;font-weight:600;color:#666;
-  text-transform:uppercase;letter-spacing:0.08em;
-  margin-bottom:10px;
-}
-.place-list{display:flex;flex-direction:column;gap:2px;margin-bottom:16px;}
-.place-item{
-  display:flex;align-items:center;gap:10px;
-  padding:9px 10px;border-radius:4px;
-  cursor:pointer;transition:background 0.15s;
-  font-size:0.83rem;color:var(--osm-dark);
-}
-.place-item:hover{background:var(--osm-light);}
-.place-item.active{background:#e0f0e0;}
-.pi-icon{
-  width:32px;height:32px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-size:0.95rem;flex-shrink:0;
-}
-.pi-info .pi-name{font-weight:500;margin-bottom:1px;}
-.pi-info .pi-sub{font-size:0.72rem;color:#888;}
+        /* Red Fort – top left */
+        .mon-fort {
+            width: 210px;
+            animation: bloom-fort 1.1s cubic-bezier(0.175,0.885,0.32,1.275) 1.2s forwards;
+        }
+        @keyframes bloom-fort {
+            0%   { opacity:0; transform: translate(-50%,-50%) scale(0.3) rotate(20deg); }
+            100% { opacity:1; transform: translate(-360%, -160%) scale(1) rotate(8deg); }
+        }
 
-/* Links section */
-.links-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
-.lnk{
-  font-size:0.75rem;color:var(--osm-blue);
-  text-decoration:none;padding:4px 8px;
-  background:#f0f8ff;border-radius:3px;
-  transition:background 0.2s;
-}
-.lnk:hover{background:#d0e8f8;}
+        /* Temple – top right */
+        .mon-temple {
+            width: 220px;
+            animation: bloom-temple 1.1s cubic-bezier(0.175,0.885,0.32,1.275) 1.4s forwards;
+        }
+        @keyframes bloom-temple {
+            0%   { opacity:0; transform: translate(-50%,-50%) scale(0.3) rotate(-20deg); }
+            100% { opacity:1; transform: translate(250%, -155%) scale(1) rotate(-6deg); }
+        }
 
-/* Users logos */
-.users-section{margin-bottom:16px;}
-.users-grid{display:flex;flex-wrap:wrap;gap:6px;}
-.user-chip{
-  font-size:0.72rem;color:#555;
-  background:var(--osm-light);
-  border:1px solid var(--osm-border);
-  border-radius:3px;padding:3px 9px;
-}
+        /* Charminar – bottom right */
+        .mon-charminar {
+            width: 170px;
+            animation: bloom-charminar 1.1s cubic-bezier(0.175,0.885,0.32,1.275) 1.6s forwards;
+        }
+        @keyframes bloom-charminar {
+            0%   { opacity:0; transform: translate(-50%,-50%) scale(0.3) rotate(15deg); }
+            100% { opacity:1; transform: translate(280%, 35%) scale(1) rotate(6deg); }
+        }
 
-/* Click info box (OSM style) */
-.click-info{
-  position:fixed;bottom:30px;left:360px;
-  background:rgba(255,255,255,0.95);
-  border:1px solid var(--osm-border);
-  border-radius:4px;padding:10px 14px;
-  font-size:0.8rem;color:var(--osm-dark);
-  z-index:600;box-shadow:0 2px 8px rgba(0,0,0,0.15);
-  min-width:220px;display:none;
-}
-.click-info .ci-name{font-weight:600;font-size:0.88rem;margin-bottom:3px;}
-.click-info .ci-coord{font-size:0.72rem;color:#888;font-family:monospace;}
-.click-info .ci-actions{display:flex;gap:6px;margin-top:8px;}
-.ci-btn{
-  padding:4px 10px;font-size:0.72rem;border-radius:3px;
-  border:1px solid var(--osm-border);background:white;
-  cursor:pointer;color:var(--osm-dark);font-family:'Noto Sans',sans-serif;
-  transition:background 0.2s;
-}
-.ci-btn:hover{background:var(--osm-light);}
-.ci-btn.primary{background:var(--osm-green);color:white;border-color:var(--osm-green);}
+        /* Monument hover glow */
+        .monument img {
+            filter: drop-shadow(0 8px 30px rgba(255,107,0,0.25));
+            transition: filter 0.4s ease, transform 0.4s ease;
+        }
+        .monument:hover img {
+            filter: drop-shadow(0 0 35px rgba(255,215,0,0.65));
+            transform: scale(1.08) !important;
+        }
 
-/* Map controls (OSM style) */
-.map-ctrl-wrap{
-  position:fixed;right:12px;bottom:80px;
-  display:flex;flex-direction:column;gap:2px;
-  z-index:400;
-}
-.mc-btn{
-  width:30px;height:30px;background:white;
-  border:1px solid rgba(0,0,0,0.2);
-  cursor:pointer;font-size:1rem;font-weight:700;
-  display:flex;align-items:center;justify-content:center;
-  transition:background 0.2s;color:var(--osm-dark);
-}
-.mc-btn:hover{background:var(--osm-light);}
-.mc-btn:first-child{border-radius:4px 4px 0 0;}
-.mc-btn:last-child{border-radius:0 0 4px 4px;}
+        /* Floating on monuments after bloom */
+        .mon-taj      { animation-fill-mode: forwards; }
+        .float-anim-1 { animation: float1 5s ease-in-out infinite; }
+        .float-anim-2 { animation: float2 6s ease-in-out 0.5s infinite; }
+        .float-anim-3 { animation: float3 4.5s ease-in-out 1s infinite; }
+        .float-anim-4 { animation: float4 5.5s ease-in-out 0.3s infinite; }
 
-/* Layer switcher */
-.layer-ctrl{
-  position:fixed;right:12px;top:64px;
-  z-index:400;
-}
-.layer-btn{
-  width:44px;height:44px;
-  background:white;border:1px solid rgba(0,0,0,0.2);
-  border-radius:4px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:2px;font-size:1.3rem;transition:all 0.2s;
-  box-shadow:0 1px 4px rgba(0,0,0,0.1);
-}
-.layer-btn:hover{box-shadow:0 2px 8px rgba(0,0,0,0.15);}
-.layer-btn span{font-size:0.55rem;color:#555;font-weight:500;}
+        @keyframes float1 {
+            0%,100% { transform: translate(-380%, 30%) scale(1) rotate(-8deg) translateY(0); }
+            50%      { transform: translate(-380%, 30%) scale(1) rotate(-8deg) translateY(-12px); }
+        }
+        @keyframes float2 {
+            0%,100% { transform: translate(-360%, -160%) scale(1) rotate(8deg) translateY(0); }
+            50%      { transform: translate(-360%, -160%) scale(1) rotate(8deg) translateY(-10px); }
+        }
+        @keyframes float3 {
+            0%,100% { transform: translate(250%, -155%) scale(1) rotate(-6deg) translateY(0); }
+            50%      { transform: translate(250%, -155%) scale(1) rotate(-6deg) translateY(-14px); }
+        }
+        @keyframes float4 {
+            0%,100% { transform: translate(280%, 35%) scale(1) rotate(6deg) translateY(0); }
+            50%      { transform: translate(280%, 35%) scale(1) rotate(6deg) translateY(-9px); }
+        }
 
-/* Bottom attribution bar */
-.attr-bar{
-  position:fixed;bottom:0;left:0;right:0;
-  height:22px;background:rgba(255,255,255,0.85);
-  border-top:1px solid var(--osm-border);
-  display:flex;align-items:center;padding:0 12px;
-  font-size:0.65rem;color:#666;z-index:400;gap:10px;
-}
-.attr-bar a{color:var(--osm-blue);}
+        /* ===== TITLE ===== */
+        .title-block {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+            text-align: center;
+            white-space: nowrap;
+            opacity: 0;
+            animation: title-up 1s ease-out 2.2s forwards;
+        }
+        @keyframes title-up {
+            0%   { opacity:0; transform: translateX(-50%) translateY(20px); }
+            100% { opacity:1; transform: translateX(-50%) translateY(0); }
+        }
+        .title-main {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: clamp(2.4rem, 5vw, 4.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #FF6B00 0%, #FFD700 40%, #FF6B00 70%, #FFD700 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: title-up 1s ease-out 2.2s forwards, shimmer 3s linear 3.2s infinite;
+            letter-spacing: 0.12em;
+        }
+        @keyframes shimmer {
+            0%   { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+        .title-sub {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.6em;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
 
-/* Scale bar (OSM style) */
-#scale{
-  position:fixed;bottom:28px;right:12px;
-  z-index:400;
-}
+        /* ===== LOADER RING ===== */
+        .loader-ring {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            width: 200px;
+            height: 3px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            opacity: 0;
+            animation: loader-appear 0.5s ease 2.8s forwards;
+        }
+        .loader-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--saffron), var(--gold));
+            border-radius: 10px;
+            animation: loader-fill 5s linear 3s forwards;
+        }
+        @keyframes loader-appear { to { opacity: 1; } }
+        @keyframes loader-fill { to { width: 100%; } }
 
-/* Toggle panel button */
-.toggle-panel{
-  position:fixed;top:58px;left:0;
-  z-index:600;
-  background:white;
-  border:1px solid var(--osm-border);
-  border-left:none;border-top:none;
-  padding:6px 10px;cursor:pointer;
-  font-size:0.75rem;color:#555;
-  border-radius:0 0 4px 0;
-  transition:background 0.2s;
-}
-.toggle-panel:hover{background:var(--osm-light);}
+        /* ===== CORNER ORNAMENTS ===== */
+        .corner {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            z-index: 6;
+            opacity: 0;
+            animation: corner-fade 1s ease 2s forwards;
+        }
+        .corner svg { width: 100%; height: 100%; }
+        .tl { top: 16px; left: 16px; }
+        .tr { top: 16px; right: 16px; transform: scaleX(-1); }
+        .bl { bottom: 16px; left: 16px; transform: scaleY(-1); }
+        .br { bottom: 16px; right: 16px; transform: scale(-1,-1); }
+        @keyframes corner-fade { to { opacity: 0.5; } }
 
-/* Suggestions */
-.suggestions{
-  position:absolute;top:100%;left:0;right:0;
-  background:white;border:1px solid var(--osm-border);
-  border-top:none;border-radius:0 0 4px 4px;
-  z-index:2000;max-height:240px;overflow-y:auto;
-  box-shadow:0 4px 12px rgba(0,0,0,0.1);
-  display:none;
-}
-.sugg-item{
-  display:flex;align-items:center;gap:10px;
-  padding:9px 12px;cursor:pointer;
-  font-size:0.82rem;transition:background 0.15s;
-}
-.sugg-item:hover{background:var(--osm-light);}
+        /* ===== GROUND GLOW ===== */
+        .ground-glow {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 180px;
+            background: radial-gradient(ellipse, rgba(255,107,0,0.22) 0%, transparent 70%);
+            z-index: 8;
+            filter: blur(30px);
+        }
 
-/* Popup override */
-.leaflet-popup-content-wrapper{border-radius:4px!important;box-shadow:0 2px 8px rgba(0,0,0,0.2)!important;}
-.leaflet-popup-content{margin:10px 14px!important;font-family:'Noto Sans',sans-serif;}
-.popup-name{font-weight:600;font-size:0.88rem;margin-bottom:3px;color:var(--osm-dark);}
-.popup-type{font-size:0.72rem;color:#888;margin-bottom:6px;}
-.popup-detail-btn{
-  padding:5px 12px;background:var(--osm-green);color:white;
-  border:none;border-radius:3px;font-size:0.75rem;cursor:pointer;
-  font-family:'Noto Sans',sans-serif;font-weight:500;
-}
-
-@media(max-width:700px){
-  .side-panel{width:100%;transform:translateX(-100%);}
-  .click-info{left:12px;}
-  .nav-links{display:none;}
-}
-</style>
+        /* ===== DIAGONAL LINES ===== */
+        .diag-lines {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            opacity: 0.025;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255,215,0,1) 0px,
+                rgba(255,215,0,1) 1px,
+                transparent 1px,
+                transparent 28px
+            );
+        }
+    </style>
 </head>
 <body>
 
-<!-- HEADER -->
-<header>
-  <a class="logo-wrap" href="#">
-    <svg class="logo-icon" viewBox="0 0 36 36" fill="none">
-      <circle cx="18" cy="18" r="17" fill="#7ebc6f"/>
-      <text x="18" y="23" text-anchor="middle" fill="white" font-size="16" font-family="sans-serif" font-weight="700">O</text>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="bg-layer"></div>
+<div class="diag-lines"></div>
+<div class="ground-glow"></div>
+
+<!-- Corner Ornaments -->
+<div class="corner tl">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 76 L4 4 L76 4" stroke="#FFD700" stroke-width="1.5" fill="none" opacity="0.8"/>
+        <path d="M4 40 L20 4" stroke="#FF6B00" stroke-width="1" fill="none" opacity="0.6"/>
+        <path d="M40 4 L4 20" stroke="#FF6B00" stroke-width="1" fill="none" opacity="0.6"/>
+        <circle cx="4" cy="4" r="4" fill="#FFD700" opacity="0.9"/>
+        <circle cx="76" cy="4" r="2" fill="#FF6B00" opacity="0.7"/>
+        <circle cx="4" cy="76" r="2" fill="#FF6B00" opacity="0.7"/>
     </svg>
-    <span class="logo-text">OpenStreetMap <span>India</span></span>
-  </a>
+</div>
+<div class="corner tr">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 76 L4 4 L76 4" stroke="#FFD700" stroke-width="1.5" fill="none" opacity="0.8"/>
+        <circle cx="4" cy="4" r="4" fill="#FFD700" opacity="0.9"/>
+        <circle cx="76" cy="4" r="2" fill="#FF6B00" opacity="0.7"/>
+        <circle cx="4" cy="76" r="2" fill="#FF6B00" opacity="0.7"/>
+    </svg>
+</div>
+<div class="corner bl">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 76 L4 4 L76 4" stroke="#FFD700" stroke-width="1.5" fill="none" opacity="0.8"/>
+        <circle cx="4" cy="4" r="4" fill="#FFD700" opacity="0.9"/>
+    </svg>
+</div>
+<div class="corner br">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 76 L4 4 L76 4" stroke="#FFD700" stroke-width="1.5" fill="none" opacity="0.8"/>
+        <circle cx="4" cy="4" r="4" fill="#FFD700" opacity="0.9"/>
+    </svg>
+</div>
 
-  <div class="search-box" style="position:relative;">
-    <input type="text" id="searchInput" placeholder="Search for a place in India..." autocomplete="off" oninput="showSugg(this.value)" onkeydown="if(event.key==='Enter')doSearch()">
-    <div class="suggestions" id="suggestions"></div>
-    <button onclick="doSearch()">Search</button>
-  </div>
+<!-- Mandala Rings -->
+<div class="mandala-ring" style="opacity:0.08;">
+    <svg width="700" height="700" viewBox="0 0 700 700">
+        <circle cx="350" cy="350" r="340" stroke="#FFD700" stroke-width="0.8" fill="none" stroke-dasharray="12 8"/>
+        <circle cx="350" cy="350" r="300" stroke="#FF6B00" stroke-width="0.5" fill="none" stroke-dasharray="4 16"/>
+        <circle cx="350" cy="350" r="260" stroke="#FFD700" stroke-width="0.8" fill="none" stroke-dasharray="20 6"/>
+        <g stroke="#FFD700" stroke-width="0.5" opacity="0.7">
+            <line x1="350" y1="10" x2="350" y2="690"/>
+            <line x1="10" y1="350" x2="690" y2="350"/>
+            <line x1="110" y1="110" x2="590" y2="590"/>
+            <line x1="590" y1="110" x2="110" y2="590"/>
+            <line x1="50" y1="230" x2="650" y2="470"/>
+            <line x1="50" y1="470" x2="650" y2="230"/>
+            <line x1="230" y1="50" x2="470" y2="650"/>
+            <line x1="470" y1="50" x2="230" y2="650"/>
+        </g>
+    </svg>
+</div>
+<div class="mandala-ring mandala-ring-inner" style="opacity:0.05;">
+    <svg width="420" height="420" viewBox="0 0 420 420">
+        <circle cx="210" cy="210" r="200" stroke="#FF6B00" stroke-width="1" fill="none" stroke-dasharray="6 12"/>
+        <circle cx="210" cy="210" r="160" stroke="#FFD700" stroke-width="0.8" fill="none" stroke-dasharray="3 9"/>
+        <g stroke="#FF6B00" stroke-width="0.8" opacity="0.8">
+            <line x1="210" y1="10" x2="210" y2="410"/>
+            <line x1="10" y1="210" x2="410" y2="210"/>
+            <line x1="68" y1="68" x2="352" y2="352"/>
+            <line x1="352" y1="68" x2="68" y2="352"/>
+        </g>
+    </svg>
+</div>
 
-  <nav class="nav-links">
-    <a class="nav-link active" href="#">Map</a>
-    <a class="nav-link" href="https://www.OpenStreetMap.org" target="_blank">Edit</a>
-    <a class="nav-link" href="https://wiki.OpenStreetMap.org/wiki/India" target="_blank">Wiki</a>
-    <a class="nav-link" href="https://community.osm.be/resources/asia/india" target="_blank">Community</a>
-  </nav>
-</header>
+<!-- Scene -->
+<div class="scene">
 
-<!-- TOGGLE PANEL BTN -->
-<button class="toggle-panel" id="toggleBtn" onclick="togglePanel()">☰ Info</button>
-
-<!-- SIDE PANEL -->
-<div class="side-panel" id="sidePanel">
-  <div class="panel-inner">
-
-    <div class="osm-hero">
-      <h1>OpenStreetMap <strong>India</strong></h1>
-      <p>Join the volunteer community of citizens crowdsourcing a free and open source map of India using the <a href="https://www.OpenStreetMap.org" target="_blank">OpenStreetMap Project</a>.</p>
-      <div class="hero-btns">
-        <a class="hbtn hbtn-primary" href="https://www.OpenStreetMap.org/edit" target="_blank">Edit the map</a>
-        <a class="hbtn hbtn-secondary" href="https://wiki.OpenStreetMap.org/wiki/India" target="_blank">Mapping wiki</a>
-        <a class="hbtn hbtn-secondary" href="https://community.osm.be/resources/asia/india" target="_blank">Join community</a>
-      </div>
+    <!-- Monuments -->
+    <div class="monument mon-taj" id="monTaj">
+        <img src="images/Taj.png" alt="Taj Mahal">
+    </div>
+    <div class="monument mon-fort" id="monFort">
+        <img src="images/fort.png" alt="Red Fort">
+    </div>
+    <div class="monument mon-temple" id="monTemple">
+        <img src="images/temple.png" alt="Temple">
+    </div>
+    <div class="monument mon-charminar" id="monCharminar">
+        <img src="images/charminar.png" alt="Charminar">
     </div>
 
-    <div class="stats-bar">
-      <div class="stat-box"><div class="stat-num">7.2M+</div><div class="stat-lbl">Roads mapped</div></div>
-      <div class="stat-box"><div class="stat-num">180K+</div><div class="stat-lbl">Contributors</div></div>
-      <div class="stat-box"><div class="stat-num">36</div><div class="stat-lbl">States & UTs</div></div>
-      <div class="stat-box"><div class="stat-num">Free</div><div class="stat-lbl">Always & forever</div></div>
+    <!-- Girl -->
+    <div class="girl-wrap">
+        <img src="images/girl.png" alt="Traveler">
     </div>
-
-    <hr class="divider">
-
-    <div class="section-title">Explore Activity</div>
-    <div class="links-grid">
-      <a class="lnk" href="https://osmlab.github.io/show-me-the-way/#bounds=6.7,67.7,36.4,97.4" target="_blank">Live map edits</a>
-      <a class="lnk" href="https://resultmaps.neis-one.org/osm-discussions?c=India" target="_blank">Map discussion</a>
-      <a class="lnk" href="https://download.geofabrik.de/asia/india.html" target="_blank">Download data</a>
-      <a class="lnk" href="https://overpass-turbo.eu" target="_blank">Overpass API</a>
-      <a class="lnk" href="https://t.me/OSMIndia" target="_blank">Telegram</a>
-      <a class="lnk" href="https://twitter.com/osm_in" target="_blank">Twitter</a>
-    </div>
-
-    <hr class="divider">
-
-    <div class="section-title">Famous Places — Click to fly</div>
-    <div class="place-list" id="placeList"></div>
-
-    <hr class="divider">
-
-    <div class="section-title">OSM Data Users in India</div>
-    <div class="users-grid">
-      <span class="user-chip">Ola</span><span class="user-chip">Swiggy</span>
-      <span class="user-chip">Zomato</span><span class="user-chip">Wikipedia</span>
-      <span class="user-chip">Apple</span><span class="user-chip">Facebook</span>
-      <span class="user-chip">Amazon</span><span class="user-chip">Pokemon Go</span>
-      <span class="user-chip">Justdial</span><span class="user-chip">Pinterest</span>
-      <span class="user-chip">Yatra.com</span><span class="user-chip">NHAI</span>
-    </div>
-
-    <hr class="divider">
-    <div style="font-size:0.72rem;color:#999;line-height:1.6;">
-      Map data © <a href="https://www.OpenStreetMap.org/copyright" style="color:var(--osm-blue);">OpenStreetMap contributors</a><br>
-      Available under <a href="https://opendatacommons.org/licenses/odbl/" style="color:var(--osm-blue);">ODbL license</a>
-    </div>
-  </div>
 </div>
 
-<!-- MAP -->
-<div id="map"></div>
-
-<!-- Click info box -->
-<div class="click-info" id="clickInfo">
-  <div class="ci-name" id="ciName"></div>
-  <div class="ci-coord" id="ciCoord"></div>
-  <div class="ci-actions">
-    <button class="ci-btn primary" onclick="closeClickInfo()">Close</button>
-    <button class="ci-btn" onclick="copyCoords()">Copy coords</button>
-    <button class="ci-btn" onclick="osmLink()">OSM link</button>
-  </div>
+<!-- Title -->
+<div class="title-block">
+    <div class="title-main">SANCHARI</div>
+    <div class="title-sub">Explore the Unexplored</div>
 </div>
 
-<!-- Map controls -->
-<div class="map-ctrl-wrap">
-  <button class="mc-btn" onclick="map.setZoom(map.getZoom()+1)" title="Zoom In">+</button>
-  <div style="height:1px;background:#ccc;"></div>
-  <button class="mc-btn" onclick="map.setZoom(map.getZoom()-1)" title="Zoom Out">−</button>
+<!-- Progress bar -->
+<div class="loader-ring">
+    <div class="loader-fill" id="loaderFill"></div>
 </div>
 
-<!-- Feature toolbar (left side, vertical) -->
-<div id="featureBar" style="position:fixed;bottom:60px;left:362px;z-index:600;display:flex;flex-direction:column;gap:6px;transition:left 0.3s;">
-  <button onclick="goMyLoc()" title="My Location" class="ftool-btn" style="background:#4285f4;">📍</button>
-  <button onclick="startRapido()" title="Rapido / Uber Style" class="ftool-btn" style="background:#ff6b00;">🛵</button>
-  <button onclick="toggleMeasure()" title="Measure Distance" id="measureBtn" class="ftool-btn" style="background:#34a853;">📏</button>
-  <button onclick="toggleTraffic()" title="Live Traffic" id="trafficBtn" class="ftool-btn" style="background:#ea4335;">🔴</button>
-  <button onclick="printMap()" title="Screenshot / Print" class="ftool-btn" style="background:#9c27b0;">🖨️</button>
-</div>
+<!-- Floating particles canvas -->
+<canvas id="particleCanvas" style="position:absolute;inset:0;z-index:4;pointer-events:none;"></canvas>
 
-<!-- Rapido/Uber panel -->
-<div id="rapidoPanel" style="display:none;position:fixed;bottom:50px;left:352px;z-index:700;background:white;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,0.18);width:340px;max-height:70vh;overflow:hidden;flex-direction:column;">
-  <!-- Handle -->
-  <div style="padding:10px;text-align:center;cursor:pointer;" onclick="closeRapido()">
-    <div style="width:40px;height:4px;background:#ddd;border-radius:2px;margin:auto;"></div>
-  </div>
-  <!-- Tabs -->
-  <div style="display:flex;border-bottom:1px solid #eee;">
-    <button class="ride-tab active" id="rtab_rapido" onclick="setRideTab('rapido',this)" style="flex:1;padding:10px;border:none;background:transparent;font-size:0.82rem;font-weight:600;color:#ff6b00;border-bottom:2px solid #ff6b00;cursor:pointer;font-family:'Noto Sans',sans-serif;">🛵 Rapido</button>
-    <button class="ride-tab" id="rtab_uber" onclick="setRideTab('uber',this)" style="flex:1;padding:10px;border:none;background:transparent;font-size:0.82rem;font-weight:600;color:#aaa;border-bottom:2px solid transparent;cursor:pointer;font-family:'Noto Sans',sans-serif;">🚗 Uber</button>
-    <button class="ride-tab" id="rtab_auto" onclick="setRideTab('auto',this)" style="flex:1;padding:10px;border:none;background:transparent;font-size:0.82rem;font-weight:600;color:#aaa;border-bottom:2px solid transparent;cursor:pointer;font-family:'Noto Sans',sans-serif;">🛺 Auto</button>
-  </div>
-  <div style="padding:14px;overflow-y:auto;">
-    <!-- Pickup / Drop -->
-    <div style="background:#f8f8f8;border-radius:12px;padding:12px;margin-bottom:12px;">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-        <div style="width:10px;height:10px;border-radius:50%;background:#34a853;flex-shrink:0;"></div>
-        <input id="rideFrom" placeholder="📍 Pickup location" style="flex:1;border:none;background:transparent;font-size:0.83rem;outline:none;font-family:'Noto Sans',sans-serif;" value="">
-      </div>
-      <div style="border-top:1px dashed #ddd;margin:4px 0 10px 20px;"></div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:10px;height:10px;border-radius:50%;background:#ea4335;flex-shrink:0;"></div>
-        <input id="rideTo" placeholder="🔴 Drop location" style="flex:1;border:none;background:transparent;font-size:0.83rem;outline:none;font-family:'Noto Sans',sans-serif;">
-      </div>
-    </div>
-    <!-- Ride options -->
-    <div id="rideOptions" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
-    <!-- Book button -->
-    <button onclick="bookRide()" id="bookBtn" style="width:100%;padding:13px;background:#ff6b00;color:white;border:none;border-radius:10px;font-size:0.9rem;font-weight:700;cursor:pointer;font-family:'Noto Sans',sans-serif;transition:background 0.2s;" onmouseover="this.style.background='#e05a00'" onmouseout="this.style.background='#ff6b00'">
-      Book Now →
-    </button>
-  </div>
-</div>
-
-<!-- Measure panel -->
-<div id="measurePanel" style="display:none;position:fixed;top:60px;left:352px;z-index:700;background:white;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,0.15);padding:12px 16px;min-width:220px;border:1px solid #eee;">
-  <div style="font-size:0.75rem;font-weight:600;color:#333;margin-bottom:8px;">📏 Distance Measure</div>
-  <div style="font-size:0.78rem;color:#666;margin-bottom:10px;">Map లో click చేసి points add చేయి</div>
-  <div style="background:#f8f8f8;border-radius:6px;padding:10px;margin-bottom:10px;">
-    <div style="font-size:1.4rem;font-weight:700;color:#34a853;" id="measureDist">0.00 km</div>
-    <div style="font-size:0.72rem;color:#888;" id="measurePts">0 points</div>
-  </div>
-  <div style="display:flex;gap:6px;">
-    <button onclick="clearMeasure()" style="flex:1;padding:7px;background:#f2f2f0;border:none;border-radius:6px;font-size:0.75rem;cursor:pointer;font-family:'Noto Sans',sans-serif;">🗑️ Clear</button>
-    <button onclick="toggleMeasure()" style="flex:1;padding:7px;background:#ea4335;color:white;border:none;border-radius:6px;font-size:0.75rem;cursor:pointer;font-family:'Noto Sans',sans-serif;">✕ Done</button>
-  </div>
-</div>
-
-<!-- Traffic legend -->
-<div id="trafficLegend" style="display:none;position:fixed;bottom:50px;right:180px;z-index:600;background:white;border-radius:8px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,0.12);border:1px solid #eee;font-size:0.75rem;">
-  <div style="font-weight:600;margin-bottom:6px;color:#333;">🔴 Traffic Legend</div>
-  <div style="display:flex;flex-direction:column;gap:4px;">
-    <div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:4px;background:#34a853;border-radius:2px;"></div><span style="color:#555;">Free flow</span></div>
-    <div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:4px;background:#ffa500;border-radius:2px;"></div><span style="color:#555;">Slow moving</span></div>
-    <div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:4px;background:#ea4335;border-radius:2px;"></div><span style="color:#555;">Heavy traffic</span></div>
-  </div>
-  <div style="font-size:0.65rem;color:#aaa;margin-top:6px;">Simulated — Real traffic needs TomTom/HERE API</div>
-</div>
-
-<!-- Layer switcher panel -->
-<div id="layerPanel" style="position:fixed;top:60px;right:12px;z-index:600;background:white;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.15);overflow:hidden;min-width:152px;">
-  <div style="padding:7px 12px;font-size:0.68rem;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.08em;border-bottom:1px solid #eee;background:#fafafa;">🗂️ Map Layers</div>
-  <div id="layerBtns" style="display:flex;flex-direction:column;"></div>
-  <div style="padding:7px 12px;font-size:0.68rem;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.08em;border-top:1px solid #eee;border-bottom:1px solid #eee;background:#fafafa;">Overlays</div>
-  <div style="padding:6px 8px;display:flex;flex-direction:column;gap:4px;" id="overlayBtns"></div>
-  <div style="border-top:1px solid #eee;">
-    <button onclick="toggle3D()" id="btn3d" style="width:100%;padding:8px 12px;border:none;background:transparent;font-size:0.78rem;cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;font-family:'Noto Sans',sans-serif;color:#333;transition:background 0.15s;" onmouseover="this.style.background='#f2f2f0'" onmouseout="this.style.background='transparent'">
-      <span>🏔️</span><span>3D Terrain View</span>
-    </button>
-  </div>
-</div>
-
-<!-- Bottom bar -->
-<div class="attr-bar">
-  <span>© <a href="https://www.OpenStreetMap.org/copyright" target="_blank">OpenStreetMap</a> contributors</span>
-  <span>|</span>
-  <a href="https://www.OpenStreetMap.org/fixthemap" target="_blank">Fix the map</a>
-  <span>|</span>
-  <a href="https://wiki.OpenStreetMap.org/wiki/India" target="_blank">Wiki</a>
-  <span style="margin-left:auto;display:flex;align-items:center;gap:10px;">
-    <a onclick="showDeployInfo()" href="#" style="color:#7ebc6f;font-weight:600;" onclick="event.preventDefault()">🌐 Deploy</a>
-    <span id="coordBar" style="font-family:monospace;"></span>
-  </span>
-</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// ── PLACES DATA ──────────────────────────────────────────────────────────────
-const PLACES = [
-  {name:'Hyderabad',state:'Telangana',icon:'🕌',color:'#e8f4e8',lat:17.385,lng:78.4867,zoom:12,desc:'City of Pearls — Charminar, Biryani, Golconda Fort'},
-  {name:'Delhi',state:'Delhi',icon:'🏛️',color:'#fff0e0',lat:28.6139,lng:77.2090,zoom:12,desc:'Capital of India — Red Fort, India Gate, Qutub Minar'},
-  {name:'Mumbai',state:'Maharashtra',icon:'🏙️',color:'#e0f0ff',lat:19.0760,lng:72.8777,zoom:12,desc:'City of Dreams — Gateway of India, Marine Drive'},
-  {name:'Tirupati',state:'Andhra Pradesh',icon:'🛕',color:'#fff8e0',lat:13.6288,lng:79.4192,zoom:14,desc:"World's most visited temple — Sri Venkateswara"},
-  {name:'Warangal',state:'Telangana',icon:'🏯',color:'#f0e8ff',lat:17.9784,lng:79.5941,zoom:13,desc:'Kakatiya Empire capital — Ramappa UNESCO Temple'},
-  {name:'Visakhapatnam',state:'Andhra Pradesh',icon:'🌊',color:'#e0f8ff',lat:17.6868,lng:83.2185,zoom:12,desc:'Port city — Borra Caves, Araku Valley, beaches'},
-  {name:'Bangalore',state:'Karnataka',icon:'💻',color:'#e8ffe8',lat:12.9716,lng:77.5946,zoom:12,desc:"India's Silicon Valley — Lalbagh, Cubbon Park"},
-  {name:'Chennai',state:'Tamil Nadu',icon:'🎭',color:'#ffe8e8',lat:13.0827,lng:80.2707,zoom:12,desc:'Gateway to South India — Marina Beach, temples'},
-  {name:'Kolkata',state:'West Bengal',icon:'🌉',color:'#f0f0e0',lat:22.5726,lng:88.3639,zoom:12,desc:'City of Joy — Howrah Bridge, Victoria Memorial'},
-  {name:'Jaipur',state:'Rajasthan',icon:'🏰',color:'#ffe0f0',lat:26.9124,lng:75.7873,zoom:12,desc:'Pink City — Amber Fort, Hawa Mahal, City Palace'},
-  {name:'Araku Valley',state:'Andhra Pradesh',icon:'🏔️',color:'#e0ffe0',lat:18.3274,lng:82.8769,zoom:13,desc:'Coffee hills, tribal culture, Borra Caves'},
-  {name:'Kaziranga',state:'Assam',icon:'🦏',color:'#e8f8e0',lat:26.5775,lng:93.1710,zoom:11,desc:'UNESCO — One-horned Rhinoceros National Park'},
-];
-
-// ── MAP INIT from URL hash (like OpenStreetMap.in) ─────────────────────────
-function getHashView() {
-  const h = window.location.hash.replace('#','');
-  const p = h.split('/');
-  if (p.length >= 3 && !isNaN(p[0])) {
-    return { zoom: Math.round(parseFloat(p[0])||5), lat: parseFloat(p[1])||20.5937, lng: parseFloat(p[2])||78.9629 };
-  }
-  return { zoom: 5, lat: 20.5937, lng: 78.9629 }; // Default — India centre
-}
-
-const initView = getHashView();
-const map = L.map('map', {
-  center: [initView.lat, initView.lng],
-  zoom: initView.zoom,
-  zoomControl: false,
-  attributionControl: false
-});
-
-// ── TILE LAYERS ────────────────────────────────────────────────────────────
-let tileLayer = L.tileLayer('https://{s}.tile.OpenStreetMap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-let isSatellite = false;
-
-// ── SYNC URL HASH (exactly like OSM) ─────────────────────────────────────
-map.on('moveend zoomend', () => {
-  const c = map.getCenter();
-  const z = map.getZoom();
-  window.location.hash = `${z.toFixed(2)}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`;
-  document.getElementById('coordBar').textContent = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)} | zoom ${z}`;
-});
-
-// ── 3D FAMOUS PLACE SVG ICONS ────────────────────────────────────────────
-const FAMOUS_3D = [
-  {
-    name:'Charminar', lat:17.3616, lng:78.4747, zoom:17,
-    state:'Hyderabad, Telangana', rating:'4.5 ★',
-    wiki:'https://en.wikipedia.org/wiki/Charminar',
-    desc:'Iconic 16th-century mosque & monument built in 1591 by Sultan Muhammad Quli Qutb Shah.',
-    size:[72,90],
-    svg:`<svg viewBox="0 0 72 90" xmlns="http://www.w3.org/2000/svg">
-      <!-- Shadow -->
-      <ellipse cx="36" cy="87" rx="20" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <!-- Base platform -->
-      <rect x="8" y="62" width="56" height="10" rx="2" fill="#c8a96e"/>
-      <rect x="10" y="60" width="52" height="4" rx="1" fill="#d4b87a"/>
-      <!-- Arch openings -->
-      <rect x="14" y="50" width="10" height="16" rx="5" fill="#7a5c2e"/>
-      <rect x="29" y="50" width="14" height="16" rx="7" fill="#6b4f28"/>
-      <rect x="48" y="50" width="10" height="16" rx="5" fill="#7a5c2e"/>
-      <!-- Main body -->
-      <rect x="12" y="34" width="48" height="28" rx="2" fill="#d4b87a"/>
-      <!-- Facade details -->
-      <rect x="16" y="38" width="8" height="10" rx="4" fill="#b8952a" opacity="0.6"/>
-      <rect x="28" y="36" width="16" height="12" rx="6" fill="#b8952a" opacity="0.5"/>
-      <rect x="48" y="38" width="8" height="10" rx="4" fill="#b8952a" opacity="0.6"/>
-      <!-- 3D side face (right) -->
-      <polygon points="60,34 68,28 68,56 60,62" fill="#b8952a"/>
-      <!-- Decorative band -->
-      <rect x="12" y="33" width="48" height="3" rx="1" fill="#c8a050"/>
-      <rect x="12" y="55" width="48" height="2" rx="1" fill="#c8a050"/>
-      <!-- Four minarets -->
-      <!-- TL minaret -->
-      <rect x="6" y="18" width="8" height="30" rx="2" fill="#d4b87a"/>
-      <rect x="4" y="16" width="12" height="4" rx="1" fill="#c8a050"/>
-      <ellipse cx="10" cy="14" rx="5" ry="3" fill="#b8952a"/>
-      <polygon points="10,2 7,14 13,14" fill="#c8564a"/>
-      <!-- TR minaret -->
-      <rect x="58" y="18" width="8" height="30" rx="2" fill="#d4b87a"/>
-      <rect x="56" y="16" width="12" height="4" rx="1" fill="#c8a050"/>
-      <ellipse cx="62" cy="14" rx="5" ry="3" fill="#b8952a"/>
-      <polygon points="62,2 59,14 65,14" fill="#c8564a"/>
-      <!-- BL minaret -->
-      <rect x="6" y="44" width="7" height="20" rx="2" fill="#c8a96e"/>
-      <polygon points="9.5,38 6.5,44 12.5,44" fill="#c8564a"/>
-      <!-- BR minaret -->
-      <rect x="59" y="44" width="7" height="20" rx="2" fill="#c8a96e"/>
-      <polygon points="62.5,38 59.5,44 65.5,44" fill="#c8564a"/>
-      <!-- Center dome -->
-      <ellipse cx="36" cy="32" rx="8" ry="4" fill="#b8952a"/>
-      <polygon points="36,20 28,32 44,32" fill="#c8a050"/>
-      <circle cx="36" cy="20" r="2" fill="#ea4335"/>
-      <!-- Windows detail -->
-      <rect x="20" y="42" width="4" height="6" rx="2" fill="#7a5c2e" opacity="0.8"/>
-      <rect x="34" y="42" width="4" height="6" rx="2" fill="#7a5c2e" opacity="0.8"/>
-      <rect x="48" y="42" width="4" height="6" rx="2" fill="#7a5c2e" opacity="0.8"/>
-      <!-- Pin stem -->
-      <line x1="36" y1="70" x2="36" y2="82" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="36" cy="84" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Golconda Fort', lat:17.3833, lng:78.4011, zoom:15,
-    state:'Hyderabad, Telangana', rating:'4.6 ★',
-    wiki:'https://en.wikipedia.org/wiki/Golconda_fort',
-    desc:'16th-century fort famous for diamond mines, acoustic system & Sound & Light show.',
-    size:[74,88],
-    svg:`<svg viewBox="0 0 74 88" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="37" cy="85" rx="22" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <!-- Hill base -->
-      <ellipse cx="37" cy="72" rx="30" ry="10" fill="#8B6914"/>
-      <polygon points="10,72 37,45 64,72" fill="#9B7824"/>
-      <!-- Fort walls on hill -->
-      <polygon points="15,68 37,43 59,68" fill="#b8952a"/>
-      <!-- Battlements top wall -->
-      <rect x="14" y="56" width="46" height="6" rx="1" fill="#c8a050"/>
-      <rect x="14" y="52" width="5" height="4" rx="1" fill="#c8a050"/>
-      <rect x="22" y="52" width="5" height="4" rx="1" fill="#c8a050"/>
-      <rect x="30" y="52" width="5" height="4" rx="1" fill="#c8a050"/>
-      <rect x="38" y="52" width="5" height="4" rx="1" fill="#c8a050"/>
-      <rect x="46" y="52" width="5" height="4" rx="1" fill="#c8a050"/>
-      <rect x="54" y="52" width="5" height="4" rx="1" fill="#c8a050"/>
-      <!-- Main tower -->
-      <rect x="28" y="30" width="18" height="28" rx="2" fill="#d4b87a"/>
-      <!-- 3D side -->
-      <polygon points="46,30 54,24 54,52 46,58" fill="#b8952a"/>
-      <!-- Tower top -->
-      <rect x="26" y="26" width="22" height="6" rx="1" fill="#c8a050"/>
-      <polygon points="37,12 26,26 48,26" fill="#b8952a"/>
-      <circle cx="37" cy="12" r="3" fill="#ea4335"/>
-      <!-- Gate arch -->
-      <rect x="31" y="44" width="12" height="14" rx="6" fill="#7a5c2e"/>
-      <!-- Side towers -->
-      <rect x="10" y="50" width="10" height="18" rx="2" fill="#c8a96e"/>
-      <polygon points="15,42 10,50 20,50" fill="#b8952a"/>
-      <rect x="54" y="50" width="10" height="18" rx="2" fill="#c8a96e"/>
-      <polygon points="59,42 54,50 64,50" fill="#b8952a"/>
-      <!-- Windows -->
-      <rect x="32" y="34" width="5" height="7" rx="2" fill="#7a5c2e" opacity="0.9"/>
-      <rect x="40" y="34" width="5" height="7" rx="2" fill="#7a5c2e" opacity="0.9"/>
-      <!-- Rocks / ground -->
-      <ellipse cx="20" cy="70" rx="6" ry="3" fill="#7a6020" opacity="0.5"/>
-      <ellipse cx="54" cy="71" rx="5" ry="2.5" fill="#7a6020" opacity="0.5"/>
-      <line x1="37" y1="74" x2="37" y2="82" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="37" cy="84" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Tirupati Temple', lat:13.6288, lng:79.4192, zoom:16,
-    state:'Tirupati, Andhra Pradesh', rating:'4.9 ★',
-    wiki:'https://en.wikipedia.org/wiki/Venkateswara_Temple,_Tirumala',
-    desc:"World's most visited & wealthiest temple. Over 50,000 pilgrims visit daily.",
-    size:[68,90],
-    svg:`<svg viewBox="0 0 68 90" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="34" cy="87" rx="20" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <!-- Base -->
-      <rect x="8" y="65" width="52" height="8" rx="1" fill="#c8a050"/>
-      <rect x="6" y="63" width="56" height="4" rx="1" fill="#d4b87a"/>
-      <!-- Steps -->
-      <rect x="26" y="69" width="16" height="4" fill="#b8952a"/>
-      <rect x="28" y="71" width="12" height="2" fill="#9a7a20"/>
-      <!-- Main gopuram body -->
-      <rect x="14" y="28" width="40" height="38" rx="2" fill="#d4c060"/>
-      <!-- 3D side -->
-      <polygon points="54,28 62,22 62,62 54,66" fill="#c8b050"/>
-      <!-- Horizontal bands (gopuram tiers) -->
-      <rect x="14" y="34" width="40" height="3" fill="#b89830"/>
-      <rect x="14" y="42" width="40" height="3" fill="#b89830"/>
-      <rect x="14" y="50" width="40" height="3" fill="#b89830"/>
-      <rect x="14" y="57" width="40" height="3" fill="#b89830"/>
-      <!-- Sculptures on bands -->
-      <circle cx="22" cy="39" r="2" fill="#ea4335" opacity="0.8"/>
-      <circle cx="30" cy="39" r="2" fill="#4285f4" opacity="0.8"/>
-      <circle cx="38" cy="39" r="2" fill="#34a853" opacity="0.8"/>
-      <circle cx="46" cy="39" r="2" fill="#fbbc04" opacity="0.8"/>
-      <circle cx="22" cy="47" r="2" fill="#fbbc04" opacity="0.8"/>
-      <circle cx="30" cy="47" r="2" fill="#ea4335" opacity="0.8"/>
-      <circle cx="38" cy="47" r="2" fill="#4285f4" opacity="0.8"/>
-      <circle cx="46" cy="47" r="2" fill="#34a853" opacity="0.8"/>
-      <!-- Tapering tiers of gopuram -->
-      <polygon points="14,28 18,16 50,16 54,28" fill="#d4c060"/>
-      <polygon points="18,16 22,8 46,8 50,16" fill="#c8b050"/>
-      <polygon points="22,8 26,4 42,4 46,8" fill="#b8a040"/>
-      <!-- Kalasam (finial) -->
-      <rect x="30" y="0" width="8" height="6" rx="2" fill="#b89830"/>
-      <circle cx="34" cy="0" r="3" fill="#ea4335"/>
-      <!-- Side vimanas (smaller towers) -->
-      <rect x="4" y="44" width="12" height="22" rx="1" fill="#c8b050"/>
-      <polygon points="4,44 6,36 14,36 16,44" fill="#b8a040"/>
-      <polygon points="6,36 8,30 12,30 14,36" fill="#a89030"/>
-      <circle cx="10" cy="29" r="2" fill="#ea4335"/>
-      <rect x="52" y="44" width="12" height="22" rx="1" fill="#c8b050"/>
-      <polygon points="52,44 54,36 62,36 64,44" fill="#b8a040"/>
-      <polygon points="54,36 56,30 60,30 62,36" fill="#a89030"/>
-      <circle cx="58" cy="29" r="2" fill="#ea4335"/>
-      <!-- Gate -->
-      <rect x="26" y="48" width="16" height="18" rx="2" fill="#7a5c2e"/>
-      <rect x="28" y="50" width="12" height="14" rx="6" fill="#5a3c1e"/>
-      <!-- Flagpole -->
-      <line x1="34" y1="0" x2="34" y2="-6" stroke="#b89830" stroke-width="1.5"/>
-      <polygon points="34,-6 38,-3 34,0" fill="#ea4335"/>
-      <line x1="34" y1="68" x2="34" y2="82" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="34" cy="84" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Ramappa Temple', lat:17.9272, lng:79.9548, zoom:16,
-    state:'Warangal, Telangana', rating:'4.7 ★',
-    wiki:'https://en.wikipedia.org/wiki/Ramappa_temple',
-    desc:'UNESCO World Heritage Site (2021). Built by Kakatiya dynasty in 1213 CE.',
-    size:[66,85],
-    svg:`<svg viewBox="0 0 66 85" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="33" cy="83" rx="19" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <rect x="6" y="62" width="54" height="8" rx="1" fill="#8B6914"/>
-      <rect x="4" y="60" width="58" height="4" rx="1" fill="#9B7824"/>
-      <!-- Platform base with Kakatiya style -->
-      <rect x="10" y="44" width="46" height="20" rx="2" fill="#b8952a"/>
-      <polygon points="56,44 64,38 64,60 56,64" fill="#9a7a1a"/>
-      <!-- Star-shaped base (Kakatiya style) -->
-      <polygon points="33,38 18,44 10,44 18,56 10,64 18,64 33,70 48,64 56,64 48,56 56,44 48,44" fill="#c8a050" opacity="0.7"/>
-      <!-- Main shikara -->
-      <polygon points="33,10 14,40 52,40" fill="#d4b060"/>
-      <polygon points="33,10 52,40 58,36 38,8" fill="#c0a050"/>
-      <!-- Shikara tiers -->
-      <polygon points="33,18 17,38 49,38" fill="#c8a840" opacity="0.5"/>
-      <polygon points="33,26 20,38 46,38" fill="#c8a840" opacity="0.4"/>
-      <!-- Amalaka -->
-      <ellipse cx="33" cy="10" rx="7" ry="4" fill="#b89830"/>
-      <!-- Kalasam -->
-      <rect x="30" y="4" width="6" height="8" rx="2" fill="#c8a840"/>
-      <circle cx="33" cy="3" r="3" fill="#ea4335"/>
-      <!-- Mandapa pillars -->
-      <rect x="12" y="50" width="5" height="14" rx="1" fill="#b8952a"/>
-      <rect x="22" y="50" width="5" height="14" rx="1" fill="#b8952a"/>
-      <rect x="39" y="50" width="5" height="14" rx="1" fill="#b8952a"/>
-      <rect x="49" y="50" width="5" height="14" rx="1" fill="#b8952a"/>
-      <!-- Pillar capitals -->
-      <rect x="10" y="48" width="9" height="3" rx="1" fill="#c8a050"/>
-      <rect x="20" y="48" width="9" height="3" rx="1" fill="#c8a050"/>
-      <rect x="37" y="48" width="9" height="3" rx="1" fill="#c8a050"/>
-      <rect x="47" y="48" width="9" height="3" rx="1" fill="#c8a050"/>
-      <!-- Decorative carvings -->
-      <circle cx="33" cy="46" r="3" fill="#d4a830" opacity="0.8"/>
-      <circle cx="25" cy="46" r="2" fill="#d4a830" opacity="0.6"/>
-      <circle cx="41" cy="46" r="2" fill="#d4a830" opacity="0.6"/>
-      <line x1="33" y1="66" x2="33" y2="79" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="33" cy="81" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Gateway of India', lat:18.9220, lng:72.8347, zoom:17,
-    state:'Mumbai, Maharashtra', rating:'4.6 ★',
-    wiki:'https://en.wikipedia.org/wiki/Gateway_of_India',
-    desc:'Iconic arch monument built in 1924 overlooking the Arabian Sea.',
-    size:[72,85],
-    svg:`<svg viewBox="0 0 72 85" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="36" cy="83" rx="22" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <!-- Water/base -->
-      <rect x="4" y="68" width="64" height="8" rx="2" fill="#c8a050"/>
-      <rect x="2" y="66" width="68" height="4" rx="1" fill="#d4b060"/>
-      <!-- Main arch body -->
-      <rect x="16" y="30" width="40" height="40" rx="2" fill="#d4b87a"/>
-      <!-- 3D right side -->
-      <polygon points="56,30 64,24 64,66 56,70" fill="#b8952a"/>
-      <!-- The great arch -->
-      <rect x="24" y="36" width="24" height="34" rx="12" fill="#8B6030"/>
-      <rect x="26" y="38" width="20" height="32" rx="10" fill="#6B4020"/>
-      <!-- Arch detail — indo-saracenic -->
-      <rect x="26" y="36" width="20" height="4" rx="2" fill="#c8a050"/>
-      <!-- Side towers -->
-      <rect x="8" y="22" width="14" height="46" rx="2" fill="#c8a96e"/>
-      <polygon points="15,10 8,22 22,22" fill="#b8952a"/>
-      <ellipse cx="15" cy="10" rx="6" ry="3" fill="#a88020"/>
-      <circle cx="15" cy="7" r="2.5" fill="#b8952a"/>
-      <rect x="50" y="22" width="14" height="46" rx="2" fill="#c8a96e"/>
-      <polygon points="57,10 50,22 64,22" fill="#b8952a"/>
-      <ellipse cx="57" cy="10" rx="6" ry="3" fill="#a88020"/>
-      <circle cx="57" cy="7" r="2.5" fill="#b8952a"/>
-      <!-- Tower windows -->
-      <rect x="10" y="30" width="5" height="8" rx="2" fill="#7a5c2e" opacity="0.8"/>
-      <rect x="57" y="30" width="5" height="8" rx="2" fill="#7a5c2e" opacity="0.8"/>
-      <rect x="10" y="44" width="5" height="8" rx="2" fill="#7a5c2e" opacity="0.8"/>
-      <rect x="57" y="44" width="5" height="8" rx="2" fill="#7a5c2e" opacity="0.8"/>
-      <!-- Decorative top cornice -->
-      <rect x="6" y="20" width="60" height="4" rx="1" fill="#c8a050"/>
-      <!-- Flagpole -->
-      <line x1="36" y1="18" x2="36" y2="8" stroke="#b89830" stroke-width="2"/>
-      <polygon points="36,8 44,11 36,14" fill="#ea4335"/>
-      <line x1="36" y1="70" x2="36" y2="79" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="36" cy="81" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Red Fort', lat:28.6562, lng:77.2410, zoom:16,
-    state:'Delhi', rating:'4.5 ★',
-    wiki:'https://en.wikipedia.org/wiki/Red_Fort',
-    desc:'UNESCO World Heritage Site. Mughal emperor Shah Jahan built this fort in 1648.',
-    size:[76,88],
-    svg:`<svg viewBox="0 0 76 88" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="38" cy="86" rx="24" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <!-- Moat/base -->
-      <rect x="4" y="68" width="68" height="8" rx="2" fill="#c0392b"/>
-      <rect x="2" y="66" width="72" height="4" rx="1" fill="#e74c3c"/>
-      <!-- Main red sandstone wall -->
-      <rect x="8" y="30" width="60" height="40" rx="2" fill="#c0392b"/>
-      <!-- 3D right face -->
-      <polygon points="68,30 76,24 76,66 68,70" fill="#962d22"/>
-      <!-- Battlements -->
-      <rect x="8" y="26" width="60" height="6" rx="1" fill="#c0392b"/>
-      <rect x="8" y="22" width="5" height="4" rx="1" fill="#c0392b"/>
-      <rect x="16" y="22" width="5" height="4" rx="1" fill="#c0392b"/>
-      <rect x="24" y="22" width="5" height="4" rx="1" fill="#c0392b"/>
-      <rect x="32" y="22" width="5" height="4" rx="1" fill="#c0392b"/>
-      <rect x="40" y="22" width="5" height="4" rx="1" fill="#c0392b"/>
-      <rect x="48" y="22" width="5" height="4" rx="1" fill="#c0392b"/>
-      <rect x="56" y="22" width="5" height="4" rx="1" fill="#c0392b"/>
-      <!-- Lahori Gate (main entrance) -->
-      <rect x="24" y="40" width="28" height="30" rx="2" fill="#962d22"/>
-      <rect x="28" y="42" width="20" height="26" rx="10" fill="#7b241c"/>
-      <!-- Gate decorations -->
-      <rect x="28" y="40" width="20" height="4" rx="2" fill="#c0392b"/>
-      <!-- Corner towers (octagonal) -->
-      <rect x="2" y="18" width="14" height="52" rx="3" fill="#e74c3c"/>
-      <polygon points="9,6 2,18 16,18" fill="#c0392b"/>
-      <ellipse cx="9" cy="6" rx="6" ry="3" fill="#962d22"/>
-      <rect x="60" y="18" width="14" height="52" rx="3" fill="#e74c3c"/>
-      <polygon points="67,6 60,18 74,18" fill="#c0392b"/>
-      <ellipse cx="67" cy="6" rx="6" ry="3" fill="#962d22"/>
-      <!-- Tower windows -->
-      <rect x="4" y="26" width="5" height="7" rx="2" fill="#7b241c" opacity="0.9"/>
-      <rect x="4" y="38" width="5" height="7" rx="2" fill="#7b241c" opacity="0.9"/>
-      <rect x="4" y="50" width="5" height="7" rx="2" fill="#7b241c" opacity="0.9"/>
-      <rect x="67" y="26" width="5" height="7" rx="2" fill="#7b241c" opacity="0.9"/>
-      <rect x="67" y="38" width="5" height="7" rx="2" fill="#7b241c" opacity="0.9"/>
-      <!-- Flagpole -->
-      <line x1="38" y1="20" x2="38" y2="10" stroke="#b89830" stroke-width="2"/>
-      <polygon points="38,10 46,13 38,16" fill="#138808"/>
-      <line x1="38" y1="70" x2="38" y2="82" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="38" cy="84" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Taj Mahal', lat:27.1751, lng:78.0421, zoom:16,
-    state:'Agra, Uttar Pradesh', rating:'4.9 ★',
-    wiki:'https://en.wikipedia.org/wiki/Taj_Mahal',
-    desc:'UNESCO World Heritage. Built by Mughal emperor Shah Jahan in memory of Mumtaz Mahal (1632–1653).',
-    size:[74,92],
-    svg:`<svg viewBox="0 0 74 92" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="37" cy="90" rx="22" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <!-- Platform -->
-      <rect x="6" y="68" width="62" height="8" rx="1" fill="#e8e0d0"/>
-      <rect x="4" y="66" width="66" height="4" rx="1" fill="#f0e8d8"/>
-      <!-- Reflecting pool (blue) -->
-      <rect x="10" y="72" width="54" height="4" rx="2" fill="#aac8e8" opacity="0.7"/>
-      <!-- Main mausoleum body -->
-      <rect x="18" y="30" width="38" height="40" rx="2" fill="#f5f0e8"/>
-      <!-- 3D right face -->
-      <polygon points="56,30 64,24 64,66 56,70" fill="#e0d8c8"/>
-      <!-- Arched niches on facade -->
-      <rect x="22" y="36" width="10" height="20" rx="5" fill="#c8b898" opacity="0.6"/>
-      <rect x="34" y="34" width="6" height="22" rx="3" fill="#c8b898" opacity="0.5"/>
-      <rect x="42" y="36" width="10" height="20" rx="5" fill="#c8b898" opacity="0.6"/>
-      <!-- Central arch (main entrance) -->
-      <rect x="30" y="42" width="14" height="22" rx="7" fill="#c8b898"/>
-      <rect x="32" y="44" width="10" height="20" rx="5" fill="#a09070"/>
-      <!-- The famous onion dome -->
-      <ellipse cx="37" cy="28" rx="10" ry="5" fill="#f0e8d8"/>
-      <ellipse cx="37" cy="26" rx="8" ry="10" fill="#f5f0e8"/>
-      <ellipse cx="37" cy="18" rx="5" ry="8" fill="#f0ece4"/>
-      <ellipse cx="37" cy="14" rx="3" ry="4" fill="#e8e0d0"/>
-      <!-- Finial -->
-      <line x1="37" y1="8" x2="37" y2="2" stroke="#b89830" stroke-width="2"/>
-      <circle cx="37" cy="2" r="2.5" fill="#c8a840"/>
-      <!-- Minarets (4 corners) -->
-      <rect x="4" y="28" width="8" height="40" rx="3" fill="#f0e8d8"/>
-      <ellipse cx="8" cy="26" rx="5" ry="3" fill="#e0d8c8"/>
-      <ellipse cx="8" cy="24" rx="3" ry="5" fill="#f0e8d8"/>
-      <line x1="8" y1="18" x2="8" y2="14" stroke="#b89830" stroke-width="1.5"/>
-      <circle cx="8" cy="13" r="1.5" fill="#c8a840"/>
-      <rect x="62" y="28" width="8" height="40" rx="3" fill="#f0e8d8"/>
-      <ellipse cx="66" cy="26" rx="5" ry="3" fill="#e0d8c8"/>
-      <ellipse cx="66" cy="24" rx="3" ry="5" fill="#f0e8d8"/>
-      <line x1="66" y1="18" x2="66" y2="14" stroke="#b89830" stroke-width="1.5"/>
-      <circle cx="66" cy="13" r="1.5" fill="#c8a840"/>
-      <!-- Small domes on corners of main structure -->
-      <ellipse cx="18" cy="29" rx="4" ry="2" fill="#f0e8d8"/>
-      <ellipse cx="18" cy="27" rx="3" ry="4" fill="#f5f0e8"/>
-      <ellipse cx="56" cy="29" rx="4" ry="2" fill="#f0e8d8"/>
-      <ellipse cx="56" cy="27" rx="3" ry="4" fill="#f5f0e8"/>
-      <line x1="37" y1="70" x2="37" y2="86" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="37" cy="88" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Meenakshi Temple', lat:9.9196, lng:78.1195, zoom:16,
-    state:'Madurai, Tamil Nadu', rating:'4.8 ★',
-    wiki:'https://en.wikipedia.org/wiki/Meenakshi_Amman_Temple',
-    desc:'Ancient Dravidian temple complex with 14 gopurams, dedicated to Goddess Meenakshi.',
-    size:[70,88],
-    svg:`<svg viewBox="0 0 70 88" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="35" cy="86" rx="21" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <rect x="6" y="65" width="58" height="9" rx="1" fill="#8B4513"/>
-      <rect x="4" y="63" width="62" height="4" rx="1" fill="#A0522D"/>
-      <!-- Main gopuram (very tall, colorful) -->
-      <polygon points="35,4 18,60 52,60" fill="#cd7f32"/>
-      <polygon points="35,4 52,60 60,55 42,2" fill="#b8692a"/>
-      <!-- Colorful tiers with sculptures -->
-      <rect x="19" y="52" width="32" height="3" fill="#e8a030" opacity="0.8"/>
-      <rect x="20" y="44" width="30" height="3" fill="#e8a030" opacity="0.8"/>
-      <rect x="21" y="36" width="28" height="3" fill="#e8a030" opacity="0.8"/>
-      <rect x="22" y="28" width="26" height="3" fill="#e8a030" opacity="0.8"/>
-      <rect x="23" y="20" width="24" height="3" fill="#e8a030" opacity="0.8"/>
-      <rect x="24" y="14" width="22" height="3" fill="#e8a030" opacity="0.8"/>
-      <!-- Colorful deity figures on tiers -->
-      <circle cx="27" cy="50" r="2" fill="#e74c3c"/>
-      <circle cx="35" cy="50" r="2" fill="#3498db"/>
-      <circle cx="43" cy="50" r="2" fill="#2ecc71"/>
-      <circle cx="27" cy="42" r="1.8" fill="#f39c12"/>
-      <circle cx="35" cy="42" r="1.8" fill="#e74c3c"/>
-      <circle cx="43" cy="42" r="1.8" fill="#3498db"/>
-      <circle cx="29" cy="34" r="1.5" fill="#2ecc71"/>
-      <circle cx="35" cy="34" r="1.5" fill="#9b59b6"/>
-      <circle cx="41" cy="34" r="1.5" fill="#e74c3c"/>
-      <!-- Amalaka + kalasam -->
-      <ellipse cx="35" cy="8" rx="6" ry="3" fill="#b8692a"/>
-      <ellipse cx="35" cy="6" rx="4" ry="5" fill="#cd7f32"/>
-      <circle cx="35" cy="2" r="2.5" fill="#fbbc04"/>
-      <!-- Side smaller gopurams -->
-      <polygon points="12,24 4,58 20,58" fill="#b8692a"/>
-      <ellipse cx="12" cy="22" rx="5" ry="3" fill="#a05820"/>
-      <circle cx="12" cy="19" r="2" fill="#fbbc04"/>
-      <polygon points="58,24 50,58 66,58" fill="#b8692a"/>
-      <ellipse cx="58" cy="22" rx="5" ry="3" fill="#a05820"/>
-      <circle cx="58" cy="19" r="2" fill="#fbbc04"/>
-      <!-- Mandapam -->
-      <rect x="20" y="58" width="30" height="10" rx="1" fill="#A0522D"/>
-      <!-- Pillar row -->
-      <rect x="22" y="56" width="3" height="12" rx="1" fill="#8B4513"/>
-      <rect x="30" y="56" width="3" height="12" rx="1" fill="#8B4513"/>
-      <rect x="38" y="56" width="3" height="12" rx="1" fill="#8B4513"/>
-      <rect x="46" y="56" width="3" height="12" rx="1" fill="#8B4513"/>
-      <line x1="35" y1="67" x2="35" y2="82" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="35" cy="84" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-  {
-    name:'Qutub Minar', lat:28.5245, lng:77.1855, zoom:17,
-    state:'Delhi', rating:'4.5 ★',
-    wiki:'https://en.wikipedia.org/wiki/Qutub_Minar',
-    desc:'UNESCO World Heritage. 73-metre tall minaret built in 1193, tallest brick minaret in the world.',
-    size:[48,100],
-    svg:`<svg viewBox="0 0 48 100" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="24" cy="97" rx="16" ry="4" fill="rgba(0,0,0,0.18)"/>
-      <!-- Base platform -->
-      <rect x="6" y="78" width="36" height="10" rx="2" fill="#c0392b"/>
-      <rect x="4" y="76" width="40" height="4" rx="1" fill="#e74c3c"/>
-      <!-- Minar shaft (tapering) -->
-      <!-- Tier 5 (bottom, widest) -->
-      <rect x="10" y="58" width="28" height="22" rx="3" fill="#c0392b"/>
-      <polygon points="38,58 44,52 44,78 38,80" fill="#962d22"/>
-      <!-- Tier 4 -->
-      <rect x="12" y="42" width="24" height="18" rx="3" fill="#d4926a"/>
-      <polygon points="36,42 42,36 42,58 36,60" fill="#b87050"/>
-      <!-- Tier 3 -->
-      <rect x="14" y="30" width="20" height="14" rx="3" fill="#c0392b"/>
-      <polygon points="34,30 40,24 40,42 34,44" fill="#962d22"/>
-      <!-- Tier 2 -->
-      <rect x="16" y="20" width="16" height="12" rx="2" fill="#d4926a"/>
-      <polygon points="32,20 38,14 38,30 32,32" fill="#b87050"/>
-      <!-- Tier 1 (top) -->
-      <rect x="18" y="12" width="12" height="10" rx="2" fill="#c0392b"/>
-      <polygon points="30,12 36,8 36,20 30,22" fill="#962d22"/>
-      <!-- Decorative balconies between tiers -->
-      <rect x="8" y="55" width="32" height="5" rx="2" fill="#e74c3c"/>
-      <rect x="10" y="39" width="28" height="5" rx="2" fill="#e74c3c"/>
-      <rect x="12" y="27" width="24" height="5" rx="2" fill="#e74c3c"/>
-      <rect x="14" y="18" width="20" height="4" rx="2" fill="#e74c3c"/>
-      <!-- Carved inscriptions (horizontal lines) -->
-      <rect x="12" y="62" width="24" height="1.5" fill="#962d22" opacity="0.6"/>
-      <rect x="12" y="66" width="24" height="1.5" fill="#962d22" opacity="0.6"/>
-      <rect x="12" y="70" width="24" height="1.5" fill="#962d22" opacity="0.6"/>
-      <rect x="14" y="45" width="20" height="1.5" fill="#b87050" opacity="0.6"/>
-      <rect x="14" y="49" width="20" height="1.5" fill="#b87050" opacity="0.6"/>
-      <!-- Top dome -->
-      <ellipse cx="24" cy="12" rx="7" ry="4" fill="#962d22"/>
-      <ellipse cx="24" cy="10" rx="5" ry="6" fill="#c0392b"/>
-      <!-- Finial -->
-      <line x1="24" y1="4" x2="24" y2="-2" stroke="#b89830" stroke-width="2"/>
-      <circle cx="24" cy="-2" r="2" fill="#c8a840"/>
-      <line x1="24" y1="82" x2="24" y2="93" stroke="#ea4335" stroke-width="2"/>
-      <circle cx="24" cy="95" r="3" fill="#ea4335"/>
-    </svg>`
-  },
-];
-
-// ── REGULAR MARKERS (simple circle) ──────────────────────────────────────
-function makeIcon(icon, color) {
-  return L.divIcon({
-    className:'',
-    html:`<div style="background:${color};width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.25);">${icon}</div>`,
-    iconSize:[34,34], iconAnchor:[17,17], popupAnchor:[0,-20]
-  });
-}
-
-// ── 3D FAMOUS PLACE MARKERS ───────────────────────────────────────────────
-function make3DIcon(place) {
-  const [w, h] = place.size;
-  return L.divIcon({
-    className:'',
-    html:`<div class="marker-3d" style="
-      width:${w}px;height:${h}px;
-      filter:drop-shadow(3px 6px 8px rgba(0,0,0,0.4));
-      cursor:pointer;
-      transition:transform 0.2s, filter 0.2s;
-      transform-origin:bottom center;
-    " onmouseover="this.style.transform='scale(1.18)';this.style.filter='drop-shadow(4px 8px 12px rgba(0,0,0,0.5))'"
-       onmouseout="this.style.transform='scale(1)';this.style.filter='drop-shadow(3px 6px 8px rgba(0,0,0,0.4))'">
-      ${place.svg}
-    </div>`,
-    iconSize:[w,h], iconAnchor:[w/2,h], popupAnchor:[0,-(h-10)]
-  });
-}
-
-// Add 3D famous place markers
-FAMOUS_3D.forEach(p => {
-  const m = L.marker([p.lat, p.lng], {icon: make3DIcon(p), zIndexOffset:1000}).addTo(map);
-  m.bindPopup(`
-    <div style="min-width:200px;">
-      <div style="font-size:1rem;font-weight:700;color:#333;margin-bottom:3px;">${p.name}</div>
-      <div style="font-size:0.72rem;color:#888;margin-bottom:4px;">📍 ${p.state}</div>
-      <div style="font-size:0.8rem;color:#fbbc04;margin-bottom:6px;">${p.rating}</div>
-      <div style="font-size:0.75rem;color:#555;line-height:1.5;margin-bottom:8px;">${p.desc}</div>
-      <div style="display:flex;gap:6px;">
-        <button onclick="map.flyTo([${p.lat},${p.lng}],${p.zoom},{duration:1.5})" style="flex:1;padding:6px;background:#7ebc6f;color:white;border:none;border-radius:5px;font-size:0.72rem;cursor:pointer;font-family:'Noto Sans',sans-serif;">🗺️ Zoom In</button>
-        <a href="${p.wiki}" target="_blank" style="flex:1;padding:6px;background:#4285f4;color:white;border-radius:5px;font-size:0.72rem;cursor:pointer;text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;">📖 Wiki</a>
-      </div>
-    </div>
-  `, {maxWidth:240});
-});
-
-// Regular city markers (from PLACES array)
-PLACES.forEach(p => {
-  const m = L.marker([p.lat,p.lng], {icon: makeIcon(p.icon, p.color)}).addTo(map);
-  m.bindPopup(`
-    <div class="popup-name">${p.icon} ${p.name}</div>
-    <div class="popup-type">${p.state}</div>
-    <div style="font-size:0.75rem;color:#555;margin-bottom:8px;">${p.desc}</div>
-    <button class="popup-detail-btn" onclick="flyToPlace('${p.name}')">Fly to ${p.name} →</button>
-  `);
-});
-
-// ── RENDER PLACE LIST ────────────────────────────────────────────────────
-document.getElementById('placeList').innerHTML = PLACES.map(p => `
-  <div class="place-item" onclick="flyToPlace('${p.name}')">
-    <div class="pi-icon" style="background:${p.color};">${p.icon}</div>
-    <div class="pi-info">
-      <div class="pi-name">${p.name}</div>
-      <div class="pi-sub">${p.state}</div>
-    </div>
-  </div>
-`).join('');
-
-function flyToPlace(name) {
-  const p = PLACES.find(x=>x.name===name);
-  if (p) { map.flyTo([p.lat,p.lng], p.zoom, {duration:1.5}); }
-}
-
-// ── SEARCH ───────────────────────────────────────────────────────────────
-let searchTimer = null;
-let lastResults = [];
-
-// Live search — Nominatim API (OSM free geocoding — any place in world!)
-function showSugg(q) {
-  const box = document.getElementById('suggestions');
-  clearTimeout(searchTimer);
-
-  if (!q || q.length < 2) { box.style.display='none'; return; }
-
-  // First show local matches instantly
-  const local = PLACES.filter(p =>
-    p.name.toLowerCase().includes(q.toLowerCase()) ||
-    p.state.toLowerCase().includes(q.toLowerCase())
-  );
-
-  box.innerHTML = (local.length ? local.map(p=>`
-    <div class="sugg-item" onclick="pickLocal('${p.name}')">
-      <span style="font-size:1rem;">${p.icon}</span>
-      <div>
-        <div style="font-weight:500;font-size:0.82rem;">${p.name}</div>
-        <div style="font-size:0.7rem;color:#888;">${p.state}, India</div>
-      </div>
-    </div>
-  `).join('') : '') +
-  `<div class="sugg-item" id="loadingItem" style="color:#aaa;font-size:0.78rem;">
-    <span>🔍</span><span>Searching "${q}"...</span>
-  </div>`;
-  box.style.display = 'block';
-
-  // Then hit Nominatim after 400ms debounce
-  searchTimer = setTimeout(() => {
-    fetch(`https://nominatim.OpenStreetMap.org/search?q=${encodeURIComponent(q)}&countrycodes=in&format=json&limit=6&addressdetails=1`, {
-      headers: { 'Accept-Language': 'en' }
-    })
-    .then(r => r.json())
-    .then(results => {
-      lastResults = results;
-      const loading = document.getElementById('loadingItem');
-      if (loading) loading.remove();
-
-      if (!results.length) {
-        box.innerHTML += `<div class="sugg-item" style="color:#aaa;font-size:0.78rem;"><span>😕</span><span>No results found for "${q}"</span></div>`;
-        return;
-      }
-
-      results.forEach((r, i) => {
-        const name = r.display_name.split(',')[0];
-        const addr = r.display_name.split(',').slice(1,3).join(',').trim();
-        const icon = getIcon(r.type, r.class);
-        const div = document.createElement('div');
-        div.className = 'sugg-item';
-        div.innerHTML = `
-          <span style="font-size:1rem;">${icon}</span>
-          <div>
-            <div style="font-weight:500;font-size:0.82rem;">${name}</div>
-            <div style="font-size:0.7rem;color:#888;">${addr}</div>
-          </div>
-        `;
-        div.onclick = () => pickNominatim(i);
-        box.appendChild(div);
-      });
-    })
-    .catch(() => {
-      const loading = document.getElementById('loadingItem');
-      if (loading) loading.textContent = '⚠️ Search failed — check internet connection';
-    });
-  }, 400);
-}
-
-function getIcon(type, cls) {
-  const map = {
-    'city':'🏙️','town':'🏘️','village':'🏡','hamlet':'🏡',
-    'temple':'🛕','mosque':'🕌','church':'⛪','place_of_worship':'🛕',
-    'restaurant':'🍽️','hotel':'🏨','hospital':'🏥','school':'🏫',
-    'park':'🌳','forest':'🌲','beach':'🏖️','mountain':'🏔️',
-    'river':'🌊','lake':'💧','railway':'🚂','airport':'✈️',
-    'fort':'🏯','museum':'🏛️','stadium':'🏟️','bus_stop':'🚌'
-  };
-  return map[type] || map[cls] || '📍';
-}
-
-function pickLocal(name) {
-  document.getElementById('suggestions').style.display='none';
-  document.getElementById('searchInput').value = name;
-  flyToPlace(name);
-}
-
-function pickNominatim(idx) {
-  const r = lastResults[idx];
-  if (!r) return;
-  document.getElementById('suggestions').style.display='none';
-  const name = r.display_name.split(',')[0];
-  document.getElementById('searchInput').value = name;
-  const lat = parseFloat(r.lat);
-  const lng = parseFloat(r.lon);
-  const zoom = r.type === 'city' || r.type === 'town' ? 13 : r.type === 'village' ? 14 : 16;
-  map.flyTo([lat, lng], zoom, { duration: 1.5 });
-
-  // Show click info
-  clickedLatLng = { lat, lng };
-  document.getElementById('ciName').textContent = `📍 ${name}`;
-  document.getElementById('ciCoord').textContent = r.display_name.split(',').slice(1,4).join(',').trim();
-  document.getElementById('clickInfo').style.display = 'block';
-
-  // Add a temporary marker
-  L.marker([lat, lng], { icon: makeIcon('📍','#ea4335') })
-    .addTo(map)
-    .bindPopup(`<div class="popup-name">📍 ${name}</div><div class="popup-type">${r.display_name.split(',').slice(1,3).join(',').trim()}</div>`)
-    .openPopup();
-}
-
-function doSearch() {
-  const q = document.getElementById('searchInput').value.trim();
-  document.getElementById('suggestions').style.display='none';
-  clearTimeout(searchTimer);
-  if (!q) return;
-
-  // Check local first
-  const local = PLACES.find(p => p.name.toLowerCase().includes(q.toLowerCase()));
-  if (local) { flyToPlace(local.name); return; }
-
-  // Fallback to Nominatim
-  document.getElementById('searchInput').placeholder = 'Searching...';
-  fetch(`https://nominatim.OpenStreetMap.org/search?q=${encodeURIComponent(q)}&countrycodes=in&format=json&limit=1`, {
-    headers: { 'Accept-Language': 'en' }
-  })
-  .then(r => r.json())
-  .then(results => {
-    document.getElementById('searchInput').placeholder = 'Search for a place in India...';
-    if (!results.length) { alert(`"${q}" కనుగొనబడలేదు!`); return; }
-    pickNominatim(0);
-    lastResults = results;
-  })
-  .catch(() => {
-    document.getElementById('searchInput').placeholder = 'Search for a place in India...';
-    alert('Search failed! Internet connection check చేయి.');
-  });
-}
-
-document.addEventListener('click', e => {
-  if (!e.target.closest('.search-box')) document.getElementById('suggestions').style.display='none';
-});
-
-// ── MAP CLICK (show coords like OSM) ──────────────────────────────────────
-let clickedLatLng = null;
-map.on('click', e => {
-  clickedLatLng = e.latlng;
-  document.getElementById('ciName').textContent = `📍 ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
-  document.getElementById('ciCoord').textContent = `Zoom: ${map.getZoom()} | Click location`;
-  document.getElementById('clickInfo').style.display = 'block';
-});
-function closeClickInfo() { document.getElementById('clickInfo').style.display='none'; }
-function copyCoords() {
-  if (clickedLatLng) {
-    navigator.clipboard?.writeText(`${clickedLatLng.lat.toFixed(6)}, ${clickedLatLng.lng.toFixed(6)}`);
-    document.getElementById('ciName').textContent = '✅ Copied to clipboard!';
-    setTimeout(closeClickInfo, 1500);
-  }
-}
-function osmLink() {
-  if (clickedLatLng) {
-    window.open(`https://www.OpenStreetMap.org/?mlat=${clickedLatLng.lat}&mlon=${clickedLatLng.lng}&zoom=${map.getZoom()}`, '_blank');
-  }
-}
-
-// ── FULL LAYER SYSTEM ────────────────────────────────────────────────────
-
-const BASE_LAYERS = [
-  {
-    id:'streets', label:'Streets', icon:'🛣️',
-    url:'https://{s}.tile.OpenStreetMap.org/{z}/{x}/{y}.png',
-    opts:{maxZoom:19, attribution:'© OpenStreetMap'}
-  },
-  {
-    id:'satellite', label:'Satellite', icon:'🛰️',
-    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    opts:{maxZoom:19, attribution:'© Esri'}
-  },
-  {
-    id:'topo', label:'Terrain', icon:'🏔️',
-    url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-    opts:{maxZoom:17, attribution:'© OpenTopoMap'}
-  },
-  {
-    id:'cycle', label:'Cycling', icon:'🚲',
-    url:'https://tile.waymarkedtrails.org/cycling/{z}/{x}/{y}.png',
-    opts:{maxZoom:19, attribution:'© Waymarked Trails', opacity:0.9}
-  },
-  {
-    id:'dark', label:'Dark Mode', icon:'🌙',
-    url:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    opts:{maxZoom:19, attribution:'© CartoDB'}
-  },
-  {
-    id:'light', label:'Light', icon:'☀️',
-    url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    opts:{maxZoom:19, attribution:'© CartoDB'}
-  },
-];
-
-const OVERLAY_LAYERS = [
-  {
-    id:'railways', label:'Railways', icon:'🚂', active:false,
-    url:'https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
-    opts:{maxZoom:19, opacity:0.8, attribution:'© OpenRailwayMap'}
-  },
-  {
-    id:'waterways', label:'Waterways', icon:'🌊', active:false,
-    url:'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',
-    opts:{maxZoom:19, opacity:0.7, attribution:'© Waymarked'}
-  },
-  {
-    id:'transport', label:'Transport', icon:'🚌', active:false,
-    url:'https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png',
-    opts:{maxZoom:17, opacity:0.85, attribution:'© MeMoMaps'}
-  },
-];
-
-let currentBaseId = 'streets';
-let overlayLayers = {};
-let is3D = false;
-let tilt = 0;
-
-// Render base layer buttons
-function renderLayerBtns() {
-  document.getElementById('layerBtns').innerHTML = BASE_LAYERS.map(l => `
-    <button onclick="setBaseLayer('${l.id}')" id="lbtn_${l.id}" style="
-      width:100%;padding:8px 12px;border:none;
-      background:${currentBaseId===l.id ? '#e0f0e0' : 'transparent'};
-      font-size:0.78rem;cursor:pointer;text-align:left;
-      display:flex;align-items:center;gap:8px;
-      font-family:'Noto Sans',sans-serif;
-      color:${currentBaseId===l.id ? '#2a7a2a' : '#333'};
-      font-weight:${currentBaseId===l.id ? '600' : '400'};
-      border-left:3px solid ${currentBaseId===l.id ? '#7ebc6f' : 'transparent'};
-      transition:background 0.15s;
-    ">
-      <span>${l.icon}</span><span>${l.label}</span>
-      ${currentBaseId===l.id ? '<span style="margin-left:auto;font-size:0.65rem;color:#7ebc6f;">✓ Active</span>' : ''}
-    </button>
-  `).join('');
-}
-
-// Render overlay toggle buttons
-function renderOverlayBtns() {
-  document.getElementById('overlayBtns').innerHTML = OVERLAY_LAYERS.map(l => `
-    <label style="display:flex;align-items:center;gap:8px;padding:5px 4px;cursor:pointer;font-size:0.78rem;color:#333;border-radius:4px;" onmouseover="this.style.background='#f2f2f0'" onmouseout="this.style.background='transparent'">
-      <input type="checkbox" id="ov_${l.id}" ${l.active?'checked':''} onchange="toggleOverlay('${l.id}',this.checked)" style="accent-color:#7ebc6f;cursor:pointer;">
-      <span>${l.icon}</span><span>${l.label}</span>
-    </label>
-  `).join('');
-}
-
-function setBaseLayer(id) {
-  if (tileLayer) map.removeLayer(tileLayer);
-  const l = BASE_LAYERS.find(x=>x.id===id);
-  tileLayer = L.tileLayer(l.url, l.opts).addTo(map);
-  currentBaseId = id;
-  renderLayerBtns();
-
-  // Satellite label on status
-  const names = {streets:'Street Map',satellite:'Satellite',topo:'Terrain',cycle:'Cycling',dark:'Dark Mode',light:'Light'};
-  showLayerToast(`${l.icon} ${names[id]} layer`);
-}
-
-function toggleOverlay(id, on) {
-  const l = OVERLAY_LAYERS.find(x=>x.id===id);
-  l.active = on;
-  if (on) {
-    overlayLayers[id] = L.tileLayer(l.url, l.opts).addTo(map);
-    showLayerToast(`${l.icon} ${l.label} overlay ON`);
-  } else {
-    if (overlayLayers[id]) { map.removeLayer(overlayLayers[id]); delete overlayLayers[id]; }
-    showLayerToast(`${l.icon} ${l.label} overlay OFF`);
-  }
-}
-
-// ── 3D TERRAIN VIEW (CSS tilt trick) ──────────────────────────────────────
-function toggle3D() {
-  is3D = !is3D;
-  const mapEl = document.getElementById('map');
-  const btn = document.getElementById('btn3d');
-  if (is3D) {
-    mapEl.style.transform = 'perspective(800px) rotateX(30deg) scale(1.15)';
-    mapEl.style.transformOrigin = 'center bottom';
-    mapEl.style.transition = 'transform 0.6s ease';
-    btn.style.background = '#e0f0e0';
-    btn.style.color = '#2a7a2a';
-    btn.style.fontWeight = '600';
-    showLayerToast('🏔️ 3D Terrain View ON — scroll to zoom!');
-  } else {
-    mapEl.style.transform = 'none';
-    mapEl.style.transition = 'transform 0.4s ease';
-    btn.style.background = 'transparent';
-    btn.style.color = '#333';
-    btn.style.fontWeight = '400';
-    showLayerToast('🗺️ 3D View OFF');
-  }
-  setTimeout(() => map.invalidateSize(), 650);
-}
-
-function showLayerToast(msg) {
-  // reuse toast if exists
-  let t = document.getElementById('layerToast');
-  if (!t) {
-    t = document.createElement('div');
-    t.id = 'layerToast';
-    t.style.cssText = 'position:fixed;bottom:52px;left:50%;transform:translateX(-50%);background:#323232;color:white;padding:8px 18px;border-radius:20px;font-size:0.78rem;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;font-family:Noto Sans,sans-serif;';
-    document.body.appendChild(t);
-  }
-  t.textContent = msg;
-  t.style.opacity = '1';
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.style.opacity='0', 2000);
-}
-
-// Init layer UI
-renderLayerBtns();
-renderOverlayBtns();
-
-// ── PANEL TOGGLE ─────────────────────────────────────────────────────────
-function togglePanel() {
-  const p = document.getElementById('sidePanel');
-  p.classList.toggle('hidden');
-  const collapsed = p.classList.contains('hidden');
-  document.getElementById('toggleBtn').textContent = collapsed ? '☰ Info' : '✕ Close';
-  document.getElementById('clickInfo').style.left = collapsed ? '12px' : '360px';
-  document.getElementById('featureBar').style.left = collapsed ? '12px' : '362px';
-  document.getElementById('rapidoPanel').style.left = collapsed ? '12px' : '352px';
-  document.getElementById('measurePanel').style.left = collapsed ? '12px' : '352px';
-}
-
-// ── MY LOCATION ───────────────────────────────────────────────────────────
-function goMyLoc() {
-  if (!navigator.geolocation) { showLayerToast('❌ Geolocation supported కాదు'); return; }
-  navigator.geolocation.getCurrentPosition(pos => {
-    const ll = [pos.coords.latitude, pos.coords.longitude];
-    map.flyTo(ll, 16, {duration:1.5});
-    L.marker(ll, {icon: makeIcon('🔵','#4285f4')}).addTo(map)
-      .bindPopup('<b>📍 మీరు ఇక్కడ ఉన్నారు!</b>').openPopup();
-    showLayerToast('📍 Location found!');
-  }, () => showLayerToast('❌ Location access denied'));
-}
-
-map.locate({setView:false});
-map.on('locationfound', e => {
-  L.marker(e.latlng, {icon: makeIcon('🔵','#4285f4')}).addTo(map).bindPopup('మీరు ఇక్కడ ఉన్నారు!').openPopup();
-});
-
-// ── RAPIDO / UBER STYLE ───────────────────────────────────────────────────
-const RIDE_TYPES = {
-  rapido: [
-    {name:'Rapido Bike',icon:'🛵',time:'3 min',price:'₹25–45',color:'#ff6b00'},
-    {name:'Rapido Auto',icon:'🛺',time:'5 min',price:'₹60–90',color:'#ff8c00'},
-    {name:'Rapido Cab',icon:'🚗',time:'7 min',price:'₹120–160',color:'#333'},
-  ],
-  uber: [
-    {name:'UberGo',icon:'🚗',time:'4 min',price:'₹80–120',color:'#000'},
-    {name:'Uber Auto',icon:'🛺',time:'6 min',price:'₹55–85',color:'#444'},
-    {name:'Uber Premier',icon:'🚙',time:'8 min',price:'₹180–260',color:'#1a1a1a'},
-  ],
-  auto: [
-    {name:'Auto Rickshaw',icon:'🛺',time:'5 min',price:'₹40–70',color:'#f5a623'},
-    {name:'Share Auto',icon:'🛺',time:'3 min',price:'₹15–25',color:'#e89b0a'},
-  ],
-};
-let currentRideTab = 'rapido';
-let rideRouteLayer = null;
-
-function startRapido() {
-  const panel = document.getElementById('rapidoPanel');
-  const isOpen = panel.style.display === 'flex';
-  panel.style.display = isOpen ? 'none' : 'flex';
-  if (!isOpen) {
-    renderRideOptions('rapido');
-    // Try autofill pickup from map center
-    const c = map.getCenter();
-    document.getElementById('rideFrom').value = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`;
-  }
-}
-
-function closeRapido() {
-  document.getElementById('rapidoPanel').style.display = 'none';
-  if (rideRouteLayer) { map.removeLayer(rideRouteLayer); rideRouteLayer = null; }
-}
-
-function setRideTab(tab, btn) {
-  currentRideTab = tab;
-  document.querySelectorAll('.ride-tab').forEach(b => {
-    b.style.color = '#aaa'; b.style.borderBottomColor = 'transparent'; b.style.fontWeight = '400';
-  });
-  const colors = {rapido:'#ff6b00', uber:'#000', auto:'#f5a623'};
-  btn.style.color = colors[tab];
-  btn.style.borderBottomColor = colors[tab];
-  btn.style.fontWeight = '600';
-  renderRideOptions(tab);
-  const bookBtn = document.getElementById('bookBtn');
-  bookBtn.style.background = colors[tab];
-}
-
-function renderRideOptions(tab) {
-  const rides = RIDE_TYPES[tab];
-  document.getElementById('rideOptions').innerHTML = rides.map((r,i) => `
-    <div onclick="selectRide(${i})" id="ride_${i}" style="
-      display:flex;align-items:center;gap:12px;
-      padding:12px 14px;border-radius:10px;border:2px solid ${i===0?r.color:'#eee'};
-      cursor:pointer;transition:all 0.2s;background:${i===0?r.color+'11':'white'};
-    ">
-      <span style="font-size:1.8rem;">${r.icon}</span>
-      <div style="flex:1;">
-        <div style="font-size:0.85rem;font-weight:600;color:#333;">${r.name}</div>
-        <div style="font-size:0.72rem;color:#888;">${r.time} away</div>
-      </div>
-      <div style="text-align:right;">
-        <div style="font-size:0.88rem;font-weight:700;color:${r.color};">${r.price}</div>
-        <div style="font-size:0.65rem;color:#aaa;">est. fare</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-let selectedRideIdx = 0;
-function selectRide(idx) {
-  selectedRideIdx = idx;
-  const rides = RIDE_TYPES[currentRideTab];
-  document.querySelectorAll('[id^="ride_"]').forEach((el,i) => {
-    const r = rides[i];
-    el.style.border = `2px solid ${i===idx ? r.color : '#eee'}`;
-    el.style.background = i===idx ? r.color+'11' : 'white';
-  });
-}
-
-function bookRide() {
-  const from = document.getElementById('rideFrom').value || 'Current Location';
-  const to   = document.getElementById('rideTo').value;
-  if (!to) { showLayerToast('Drop location enter చేయి!'); return; }
-
-  const rides = RIDE_TYPES[currentRideTab];
-  const ride  = rides[selectedRideIdx];
-
-  // Draw animated route on map
-  if (rideRouteLayer) map.removeLayer(rideRouteLayer);
-  const c = map.getCenter();
-  const endPt = [c.lat + 0.02, c.lng + 0.03];
-  rideRouteLayer = L.polyline([[c.lat, c.lng], endPt], {
-    color: ride.color, weight: 5, opacity: 0.85, dashArray:'10,6'
-  }).addTo(map);
-  map.fitBounds(rideRouteLayer.getBounds(), {padding:[60,60]});
-
-  // Add driver marker
-  const driverLat = c.lat + 0.008, driverLng = c.lng - 0.005;
-  L.marker([driverLat, driverLng], {icon: makeIcon(ride.icon, ride.color+'33')})
-    .addTo(map).bindPopup(`<b>${ride.icon} ${ride.name}</b><br>Driver on the way!<br><b>${ride.time}</b>`).openPopup();
-
-  showLayerToast(`${ride.icon} ${ride.name} booked! Driver ${ride.time} away`);
-  setTimeout(closeRapido, 1800);
-}
-
-// ── DISTANCE MEASURE ─────────────────────────────────────────────────────
-let measuring = false;
-let measurePts = [];
-let measureLines = [];
-let measureMarkers = [];
-
-function toggleMeasure() {
-  measuring = !measuring;
-  const btn = document.getElementById('measureBtn');
-  const panel = document.getElementById('measurePanel');
-  if (measuring) {
-    btn.style.background = '#1a7a3a';
-    panel.style.display = 'block';
-    map.getContainer().style.cursor = 'crosshair';
-    showLayerToast('📏 Map click చేసి distance measure చేయి!');
-    map.on('click', onMeasureClick);
-  } else {
-    btn.style.background = '#34a853';
-    panel.style.display = 'none';
-    map.getContainer().style.cursor = '';
-    map.off('click', onMeasureClick);
-    clearMeasure();
-  }
-}
-
-function onMeasureClick(e) {
-  if (!measuring) return;
-  measurePts.push(e.latlng);
-  const mk = L.circleMarker(e.latlng, {
-    radius:6, color:'#34a853', fillColor:'white', fillOpacity:1, weight:2
-  }).addTo(map).bindTooltip(`Point ${measurePts.length}`, {permanent:true, direction:'top', offset:[0,-8]});
-  measureMarkers.push(mk);
-
-  if (measurePts.length > 1) {
-    const line = L.polyline([measurePts[measurePts.length-2], e.latlng], {
-      color:'#34a853', weight:3, dashArray:'8,4', opacity:0.9
-    }).addTo(map);
-    measureLines.push(line);
-  }
-  updateMeasureDist();
-}
-
-function updateMeasureDist() {
-  let total = 0;
-  for (let i = 1; i < measurePts.length; i++) {
-    total += measurePts[i-1].distanceTo(measurePts[i]);
-  }
-  const km = total / 1000;
-  document.getElementById('measureDist').textContent = km < 1
-    ? `${Math.round(total)} m`
-    : `${km.toFixed(2)} km`;
-  document.getElementById('measurePts').textContent = `${measurePts.length} points`;
-}
-
-function clearMeasure() {
-  measurePts = [];
-  measureLines.forEach(l => map.removeLayer(l)); measureLines = [];
-  measureMarkers.forEach(m => map.removeLayer(m)); measureMarkers = [];
-  document.getElementById('measureDist').textContent = '0.00 km';
-  document.getElementById('measurePts').textContent = '0 points';
-}
-
-// ── LIVE TRAFFIC (Simulated + real overlay) ───────────────────────────────
-let trafficOn = false;
-let trafficOverlay = null;
-let trafficMarkers = [];
-
-// Simulated traffic hotspots for Indian cities
-const TRAFFIC_SPOTS = [
-  {lat:17.385,lng:78.487,level:'heavy',label:'Charminar Junction'},
-  {lat:17.431,lng:78.463,level:'slow',label:'Secunderabad Station'},
-  {lat:17.448,lng:78.391,level:'free',label:'HITEC City'},
-  {lat:28.614,lng:77.209,level:'heavy',label:'Connaught Place'},
-  {lat:19.076,lng:72.877,level:'heavy',label:'Dadar Junction'},
-  {lat:13.083,lng:80.270,level:'slow',label:'Anna Salai'},
-  {lat:12.972,lng:77.594,level:'slow',label:'MG Road Bangalore'},
-];
-const TRAFFIC_COLORS = {heavy:'#ea4335', slow:'#ff9800', free:'#34a853'};
-const TRAFFIC_LABELS = {heavy:'🔴 Heavy', slow:'🟡 Slow', free:'🟢 Free'};
-
-function toggleTraffic() {
-  trafficOn = !trafficOn;
-  const btn = document.getElementById('trafficBtn');
-  const legend = document.getElementById('trafficLegend');
-
-  if (trafficOn) {
-    btn.style.background = '#b71c1c';
-    legend.style.display = 'block';
-
-    // Add traffic tile overlay (OpenStreetMap traffic-like)
-    trafficOverlay = L.tileLayer(
-      'https://{s}.tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=6170aad10dfd42a38d4d8c709a536f38',
-      {maxZoom:19, opacity:0.5}
-    ).addTo(map);
-
-    // Add simulated traffic markers
-    TRAFFIC_SPOTS.forEach(s => {
-      const color = TRAFFIC_COLORS[s.level];
-      const mk = L.circleMarker([s.lat, s.lng], {
-        radius:10, color:color, fillColor:color,
-        fillOpacity:0.6, weight:2
-      }).addTo(map).bindPopup(`
-        <b>${TRAFFIC_LABELS[s.level]}</b><br>
-        ${s.label}<br>
-        <span style="font-size:0.72rem;color:#888;">Updated just now</span>
-      `);
-      trafficMarkers.push(mk);
-    });
-    showLayerToast('🔴 Live Traffic ON');
-  } else {
-    btn.style.background = '#ea4335';
-    legend.style.display = 'none';
-    if (trafficOverlay) { map.removeLayer(trafficOverlay); trafficOverlay = null; }
-    trafficMarkers.forEach(m => map.removeLayer(m)); trafficMarkers = [];
-    showLayerToast('Traffic OFF');
-  }
-}
-
-// ── SCREENSHOT / PRINT ────────────────────────────────────────────────────
-function printMap() {
-  showLayerToast('🖨️ Print dialog తెరుచుకుంటోంది...');
-  // Add print styles temporarily
-  const style = document.createElement('style');
-  style.id = 'printStyle';
-  style.textContent = `
-    @media print {
-      body * { visibility: hidden !important; }
-      #map, #map * { visibility: visible !important; }
-      #map {
-        position: fixed !important;
-        top: 0 !important; left: 0 !important;
-        width: 100vw !important; height: 100vh !important;
-        z-index: 9999 !important;
-      }
-      .leaflet-control { display: none !important; }
+    // ===== CURSOR =====
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+        cursor.style.left = (mx - 6) + 'px';
+        cursor.style.top  = (my - 6) + 'px';
+        rx += (mx - rx - 19) * 0.12;
+        ry += (my - ry - 19) * 0.12;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(animCursor);
     }
-  `;
-  document.head.appendChild(style);
-  setTimeout(() => {
-    window.print();
+    animCursor();
+
+    // ===== ADD FLOAT ANIMATIONS AFTER BLOOM =====
     setTimeout(() => {
-      const s = document.getElementById('printStyle');
-      if (s) s.remove();
-    }, 1000);
-  }, 300);
-}
+        document.getElementById('monTaj').classList.add('float-anim-1');
+    }, 2200);
+    setTimeout(() => {
+        document.getElementById('monFort').classList.add('float-anim-2');
+    }, 2400);
+    setTimeout(() => {
+        document.getElementById('monTemple').classList.add('float-anim-3');
+    }, 2600);
+    setTimeout(() => {
+        document.getElementById('monCharminar').classList.add('float-anim-4');
+    }, 2800);
 
-// ── DEPLOY INFO (show as toast popup) ────────────────────────────────────
-function showDeployInfo() {
-  const modal = document.createElement('div');
-  modal.style.cssText = `
-    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-    background:white;border-radius:12px;padding:24px;
-    box-shadow:0 8px 32px rgba(0,0,0,0.2);z-index:9999;
-    max-width:420px;width:90%;font-family:'Noto Sans',sans-serif;
-  `;
-  modal.innerHTML = `
-    <h3 style="margin-bottom:12px;color:#333;font-size:1rem;">🌐 Deploy చేయడం ఎలా?</h3>
-    <div style="display:flex;flex-direction:column;gap:10px;font-size:0.82rem;">
-      <div style="background:#e8f5e9;border-radius:8px;padding:10px 12px;">
-        <b>1. GitHub Pages (Free)</b><br>
-        <code style="font-size:0.75rem;color:#555;">git push → Settings → Pages → Deploy</code>
-      </div>
-      <div style="background:#e3f2fd;border-radius:8px;padding:10px 12px;">
-        <b>2. Netlify (Free + Easy)</b><br>
-        <code style="font-size:0.75rem;color:#555;">netlify.com → Drag & Drop HTML file</code>
-      </div>
-      <div style="background:#fff3e0;border-radius:8px;padding:10px 12px;">
-        <b>3. Vercel (Free + Fast)</b><br>
-        <code style="font-size:0.75rem;color:#555;">vercel.com → Import repo → Deploy</code>
-      </div>
-    </div>
-    <button onclick="this.parentNode.remove()" style="margin-top:14px;width:100%;padding:9px;background:#7ebc6f;color:white;border:none;border-radius:8px;cursor:pointer;font-family:'Noto Sans',sans-serif;font-weight:600;">Got it! ✓</button>
-  `;
-  document.body.appendChild(modal);
-}
+    // ===== PARTICLES =====
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
 
+    const particles = [];
+    const colors = ['#FF6B00','#FFD700','#FF9A3C','#FFF4E0','#FF4500'];
+    for (let i = 0; i < 80; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2.2 + 0.4,
+            dx: (Math.random() - 0.5) * 0.4,
+            dy: -(Math.random() * 0.5 + 0.2),
+            alpha: Math.random() * 0.5 + 0.1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+    function drawParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.alpha;
+            ctx.fill();
+            p.x += p.dx;
+            p.y += p.dy;
+            if (p.y < 0) p.y = canvas.height;
+            if (p.x < 0) p.x = canvas.width;
+            if (p.x > canvas.width) p.x = 0;
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    // ===== AUTO REDIRECT =====
+    setTimeout(() => {
+        window.location.href = 'home.html';
+    }, 8000);
 </script>
 </body>
 </html>

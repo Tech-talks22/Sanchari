@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchari | Travel Vlogs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF6B00;
+            --gold: #FFD700;
+            --deep: #0A0A0F;
+            --panel: #0F0F18;
+            --panel2: #13131E;
+            --border: rgba(255,107,0,0.15);
+            --text: #E8E0D0;
+            --muted: rgba(255,255,255,0.35);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: var(--deep);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(255, 107, 53, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        header {
+            height: 65px;
+            background: rgba(10,10,15,0.95);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 30px; position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(15px);
+        }
+
+        .logo {
+            font-family: 'Cinzel Decorative', serif; font-size: 1.4rem; font-weight: 900;
+            background: linear-gradient(135deg, #FF6B00, #FFD700);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-decoration: none; letter-spacing: 1px;
+        }
+
+        .back-btn {
+            color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 8px; transition: 0.3s;
+            border: 1px solid var(--border); padding: 8px 16px; border-radius: 30px;
+            background: rgba(255,255,255,0.03);
+        }
+        .back-btn:hover { border-color: var(--saffron); color: var(--saffron); transform: translateX(-5px); }
+
+        .vlogs-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+
+        .vlogs-header { text-align: center; margin-bottom: 50px; }
+        .vlogs-header h1 { 
+            font-family: 'Cinzel Decorative', serif; font-size: 2.5rem; 
+            margin-bottom: 10px; color: var(--gold); 
+        }
+        .vlogs-header p { color: var(--muted); font-size: 1rem; letter-spacing: 1px; }
+
+        .vlogs-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        .vlog-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px; overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer; position: relative;
+        }
+        .vlog-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--saffron);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .video-thumbnail {
+            position: relative; height: 200px; overflow: hidden;
+            background: #000;
+        }
+        .video-thumbnail img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: 0.5s; opacity: 0.8;
+        }
+        .vlog-card:hover .video-thumbnail img { transform: scale(1.1); opacity: 1; }
+
+        .play-icon {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 50px; height: 50px; background: var(--saffron);
+            color: #fff; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+            transition: 0.3s; z-index: 2;
+        }
+        .vlog-card:hover .play-icon { background: var(--gold); color: #000; transform: translate(-50%, -50%) scale(1.2); }
+
+        .vlog-info { padding: 20px; }
+        .vlog-tag {
+            font-size: 0.65rem; color: var(--saffron); font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; display: block;
+        }
+        .vlog-title {
+            font-size: 1.1rem; font-weight: 600; line-height: 1.4;
+            color: var(--text); margin-bottom: 15px; height: 3rem; overflow: hidden;
+        }
+        .vlog-stats {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.75rem; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 15px;
+        }
+        .vlog-stats span i { margin-right: 6px; color: var(--gold); }
+
+        .watch-now {
+            display: block; text-align: center; background: var(--panel2);
+            color: var(--text); text-decoration: none; padding: 12px;
+            font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1px; transition: 0.3s; border-top: 1px solid var(--border);
+        }
+        .vlog-card:hover .watch-now { background: var(--saffron); color: #fff; }
+
+        @media (max-width: 600px) {
+            .vlogs-grid { grid-template-columns: 1fr; }
+            .vlogs-header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="home.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Home</a>
+    <a href="home.html" class="logo">SANCHARI</a>
+    <div style="width: 80px;"></div>
+</header>
+
+<div class="vlogs-container">
+    <div class="vlogs-header">
+        <h1>Travel <span>Vlogs</span></h1>
+        <p>Explore India through the eyes of budget travelers</p>
+    </div>
+
+    <div class="vlogs-grid" id="vlogGrid"></div>
+</div>
+
+<script>
+    const vlogsData = [
+        {
+            id: "v1",
+            title: "8 Shiva temples that are a must-visit during the Arunachala Giri Pradakshina!",
+            tag: "Spiritual",
+            views: "150K",
+            time: "14:22",
+            youtubeId: "SIzWZ2oPiEE",
+            thumbnail: "https://img.youtube.com/vi/SIzWZ2oPiEE/maxresdefault.jpg"
+        },
+        {
+            id: "v2",
+            title: "Step Into Shilparamam – Where Culture Meets Creativity #shilparamamhyderabad",
+            tag: "Telangana Special",
+            views: "98K",
+            time: "18:45",
+            youtubeId: "RewOsnzWPAY",
+            thumbnail: "https://img.youtube.com/vi/RewOsnzWPAY/maxresdefault.jpg"
+        },
+        {
+            id: "v3",
+            title: "Sri Aishwaryambika Temple kakinada",
+            tag: "Andhra Special",
+            views: "2M",
+            time: "0:59",
+            youtubeId: "-_XsAOqFbQI",
+            thumbnail: "https://img.youtube.com/vi/-_XsAOqFbQI/hqdefault.jpg"
+        },
+        {
+            id: "v4",
+            title: "7 Temples hyderabad",
+            tag: "Quick Guide",
+            views: "500K",
+            time: "0:55",
+            youtubeId: "E-U2LfIYj5w",
+            thumbnail: "https://img.youtube.com/vi/E-U2LfIYj5w/hqdefault.jpg"
+        }
+    ];
+
+    function renderVlogs() {
+        const grid = document.getElementById('vlogGrid');
+        grid.innerHTML = vlogsData.map(v => `
+            <div class="vlog-card" onclick="window.open('https://www.youtube.com/watch?v=${v.youtubeId}', '_blank')">
+                <div class="video-thumbnail">
+                    <img src="${v.thumbnail}" alt="${v.title}">
+                    <div class="play-icon"><i class="fa-solid fa-play"></i></div>
+                </div>
+                <div class="vlog-info">
+                    <span class="vlog-tag">${v.tag}</span>
+                    <h3 class="vlog-title" title="${v.title}">${v.title}</h3>
+                    <div class="vlog-stats">
+                        <span><i class="fa-solid fa-eye"></i> ${v.views} views</span>
+                        <span><i class="fa-solid fa-clock"></i> ${v.time}</span>
+                    </div>
+                </div>
+                <div class="watch-now">Watch on YouTube</div>
+            </div>
+        `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderVlogs);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchari — My Bookings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&family=Rajdhani:wght@500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080810; --surface: #10101a; --card: #161620; --border: #26263a;
+            --accent: #ff6b35; --accent2: #ffd700; --accent3: #00d4aa;
+            --text: #f0f0f5; --muted: #7777aa; --saffron: #FF6B00;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ── BACKGROUND GLOW ── */
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(255, 107, 53, 0.08), transparent 50%);
+            z-index: -1;
+        }
+
+        /* ── HEADER ── */
+        header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: rgba(8, 8, 16, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .back-btn {
+            color: var(--text); text-decoration: none;
+            display: flex; align-items: center; gap: 8px;
+            font-weight: 600; font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        .back-btn:hover { color: var(--accent); }
+
+        .logo {
+            font-family: 'Cinzel Decorative', serif; font-size: 1.5rem; font-weight: 900;
+            background: linear-gradient(135deg, #FF6B00, #FFD700);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* ── DASHBOARD CONTAINER ── */
+        .container { max-width: 900px; margin: 3rem auto; padding: 0 1.5rem; }
+
+        .page-title {
+            font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 0.5rem;
+        }
+        .page-subtitle { color: var(--muted); margin-bottom: 2.5rem; }
+
+        /* ── STATS ROW ── */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem; margin-bottom: 3rem;
+        }
+        .stat-card {
+            background: var(--card); border: 1px solid var(--border);
+            padding: 1.5rem; border-radius: 20px; text-align: center;
+        }
+        .stat-val {
+            font-family: 'Bebas Neue', sans-serif; font-size: 2rem;
+            color: var(--accent2); display: block;
+        }
+        .stat-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ── BOOKING CARD ── */
+        .booking-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 24px; padding: 1.5rem; margin-bottom: 1.5rem;
+            display: flex; align-items: center; gap: 1.5rem;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .booking-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+
+        .trip-icon {
+            width: 70px; height: 70px; background: rgba(255, 107, 53, 0.1);
+            border-radius: 18px; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; flex-shrink: 0;
+        }
+
+        .booking-details { flex: 1; }
+        .booking-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; }
+        
+        .route { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; text-transform: uppercase; }
+        .route span { color: var(--accent); margin: 0 8px; }
+
+        .status-badge {
+            font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+            padding: 4px 12px; border-radius: 20px; letter-spacing: 1px;
+        }
+        .confirmed { background: rgba(0, 212, 170, 0.1); color: var(--accent3); border: 1px solid var(--accent3); }
+        .upcoming { background: rgba(255, 215, 0, 0.1); color: var(--accent2); border: 1px solid var(--accent2); }
+
+        .meta-info { display: flex; gap: 20px; color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+        .meta-info i { margin-right: 6px; color: var(--accent); }
+
+        .booking-id {
+            position: absolute; top: 1.5rem; right: 1.5rem;
+            font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--border);
+            letter-spacing: 1px;
+        }
+
+        .price-section { text-align: right; }
+        .price-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--text); display: block; }
+        .price-lbl { font-size: 0.7rem; color: var(--muted); }
+
+        .empty-state {
+            text-align: center; padding: 5rem 0; opacity: 0.5;
+        }
+        .empty-state i { font-size: 4rem; margin-bottom: 1rem; }
+
+        @media (max-width: 640px) {
+            .booking-card { flex-direction: column; align-items: flex-start; }
+            .price-section { text-align: left; margin-top: 1rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Explore</a>
+    <div class="logo">SANCHARI</div>
+    <div style="width: 100px;"></div> </header>
+
+<div class="container">
+    <h1 class="page-title">My <span>Bookings</span></h1>
+    <p class="page-subtitle">Track your upcoming adventures and past journeys.</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-val" id="count-total">0</span>
+            <span class="stat-lbl">Total Trips</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-val" id="count-upcoming">0</span>
+            <span class="stat-lbl">Upcoming</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-val" id="total-spent">₹0</span>
+            <span class="stat-lbl">Invested in Travel</span>
+        </div>
+    </div>
+
+    <div id="bookings-container">
+        <div class="empty-state">
+            <i class="fas fa-ticket-alt"></i>
+            <p>No bookings found yet.<br>Start your journey from the home page!</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample Data - Nijamaina project lo idi LocalStorage nundi vasthundi
+    const bookings = [
+        {
+            id: 'SCH-837261',
+            from: 'Hyderabad',
+            to: 'Srisailam',
+            emoji: '🛕',
+            date: '15 Mar 2026',
+            status: 'confirmed',
+            price: 1200,
+            travellers: '2 Adults'
+        },
+        {
+            id: 'SCH-291847',
+            from: 'Bangalore',
+            to: 'Goa',
+            emoji: '🏖',
+            date: '22 Apr 2026',
+            status: 'upcoming',
+            price: 2550,
+            travellers: '1 Adult'
+        }
+    ];
+
+    function renderBookings() {
+        const container = document.getElementById('bookings-container');
+        const countTotal = document.getElementById('count-total');
+        const countUpcoming = document.getElementById('count-upcoming');
+        const totalSpent = document.getElementById('total-spent');
+
+        if (bookings.length === 0) return;
+
+        container.innerHTML = '';
+        let total = 0;
+        let upcomingCount = 0;
+
+        bookings.forEach(b => {
+            total += b.price;
+            if(b.status === 'upcoming' || b.status === 'confirmed') upcomingCount++;
+
+            container.innerHTML += `
+                <div class="booking-card">
+                    <div class="booking-id">ID: ${b.id}</div>
+                    <div class="trip-icon">${b.emoji}</div>
+                    <div class="booking-details">
+                        <div class="booking-header">
+                            <div class="route">${b.from} <span>→</span> ${b.to}</div>
+                        </div>
+                        <div class="status-badge ${b.status}">${b.status}</div>
+                        <div class="meta-info">
+                            <span><i class="far fa-calendar-alt"></i> ${b.date}</span>
+                            <span><i class="fas fa-users"></i> ${b.travellers}</span>
+                        </div>
+                    </div>
+                    <div class="price-section">
+                        <span class="price-val">₹${b.price.toLocaleString()}</span>
+                        <span class="price-lbl">Total Paid</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        countTotal.textContent = bookings.length;
+        countUpcoming.textContent = upcomingCount;
+        totalSpent.textContent = '₹' + total.toLocaleString();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderBookings);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchari | Full India Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF6B00;
+            --gold: #FFD700;
+            --deep: #0A0A0F;
+            --panel: #0F0F18;
+            --panel2: #13131E;
+            --border: rgba(255,107,0,0.15);
+            --text: #E8E0D0;
+            --muted: rgba(255,255,255,0.35);
+            --sidebar-w: 300px;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: var(--deep);
+            font-family: 'Rajdhani', sans-serif;
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--saffron); border-radius: 4px; }
+
+        /* ─── HEADER ─── */
+        header {
+            height: 58px;
+            background: rgba(10,10,15,0.97);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+            backdrop-filter: blur(20px);
+            z-index: 200;
+            position: relative;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+
+        /* ─── HAMBURGER BUTTON ─── */
+        .hamburger-btn {
+            width: 40px; height: 40px;
+            background: rgba(255,107,0,0.1);
+            border: 1px solid rgba(255,107,0,0.25);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        .hamburger-btn:hover { background: rgba(255,107,0,0.2); border-color: var(--saffron); }
+        .hamburger-btn .bar {
+            width: 20px; height: 2px;
+            background: var(--saffron);
+            border-radius: 2px;
+            transition: all 0.35s cubic-bezier(0.68,-0.55,0.27,1.55);
+            transform-origin: center;
+        }
+        .hamburger-btn.active .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger-btn.active .bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+        .hamburger-btn.active .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        .logo {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.35rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FF6B00, #FFD700, #FF6B00);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+            letter-spacing: 0.05em;
+            text-decoration: none;
+        }
+        @keyframes shimmer { 0%{ background-position:0% center } 100%{ background-position:200% center } }
+
+        .welcome-badge {
+            background: linear-gradient(135deg, var(--saffron), #e85000);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            padding: 6px 18px;
+            border-radius: 30px;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255,107,0,0.3);
+        }
+
+        /* ─── LAYOUT ─── */
+        .body-wrap { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+        /* ─── OVERLAY ─── */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+        .sidebar-overlay.active { opacity: 1; pointer-events: all; }
+
+        /* ─── SIDEBAR ─── */
+        aside {
+            position: fixed;
+            top: 58px;
+            left: 0;
+            width: var(--sidebar-w);
+            height: calc(100vh - 58px);
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 160;
+            transform: translateX(-100%);
+            transition: transform 0.38s cubic-bezier(0.77,0,0.175,1);
+            box-shadow: 6px 0 40px rgba(0,0,0,0.6);
+        }
+        aside.open { transform: translateX(0); }
+
+        /* ─── SIDEBAR INNER ─── */
+        .search-wrap {
+            padding: 14px 12px 10px;
+            background: var(--panel2);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .search-wrap input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,107,0,0.2);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-wrap input::placeholder { color: var(--muted); }
+        .search-wrap input:focus { border-color: var(--saffron); }
+
+        .sidebar-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+        /* ─── SECTION LABEL ─── */
+        .section-label {
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            color: var(--muted);
+            text-transform: uppercase;
+            padding: 14px 16px 6px;
+        }
+
+        /* ─── NAV ITEMS (Bookings, Favourites, etc.) ─── */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            text-decoration: none;
+            transition: background 0.18s;
+        }
+        .nav-item:hover { background: rgba(255,107,0,0.1); }
+        .nav-item:hover .ni-name { color: var(--saffron); }
+        .nav-icon {
+            width: 30px; height: 30px;
+            background: rgba(255,107,0,0.12);
+            border: 1px solid rgba(255,107,0,0.2);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem;
+            color: var(--saffron);
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .nav-item:hover .nav-icon { background: rgba(255,107,0,0.25); }
+        .ni-name {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.8);
+            transition: color 0.2s;
+        }
+
+        /* ─── SPECIAL: Girls Safety ─── */
+        .nav-item.safety { border: none; }
+        .nav-item.safety .nav-icon {
+            background: rgba(255,80,120,0.15);
+            border-color: rgba(255,80,120,0.3);
+            color: #ff6b9d;
+        }
+        .nav-item.safety .ni-name { color: #ff9ec4; }
+        .nav-item.safety:hover { background: rgba(255,80,120,0.1); }
+        .nav-item.safety:hover .nav-icon { background: rgba(255,80,120,0.28); }
+        .nav-item.safety:hover .ni-name { color: #ff6b9d; }
+
+        /* ─── DIVIDER ─── */
+        .side-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 6px 12px;
+        }
+
+        /* ─── DROPDOWN SECTIONS ─── */
+        .dd-section { border-bottom: 1px solid var(--border); }
+        .dd-btn {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 16px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #fff;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: background 0.2s;
+        }
+        .dd-btn.saffron { background: linear-gradient(90deg, rgba(255,107,0,0.85), rgba(232,80,0,0.85)); }
+        .dd-btn.slate   { background: rgba(255,255,255,0.04); }
+        .dd-btn.saffron:hover { background: linear-gradient(90deg, #FF6B00, #e85000); }
+        .dd-btn.slate:hover   { background: rgba(255,255,255,0.07); }
+        .dd-btn .arrow { font-size: 0.55rem; transition: transform 0.3s; }
+        .dd-section.open .dd-btn .arrow { transform: rotate(180deg); }
+
+        .dd-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s ease;
+            background: var(--panel2);
+        }
+        .dd-section.open .dd-list { max-height: 1200px; overflow-y: auto; }
+
+        .state-item {
+            display: flex;
+            flex-direction: column;
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            cursor: pointer;
+            transition: background 0.18s;
+        }
+        .state-item:hover { background: rgba(255,107,0,0.08); }
+        .state-item:hover .si-name { color: var(--saffron); }
+        .si-name {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.8);
+            transition: color 0.2s;
+        }
+        .si-cap { font-size: 0.6rem; color: var(--muted); margin-top: 2px; }
+        .si-cap b { color: var(--saffron); margin-right: 3px; }
+
+        .count-badge {
+            background: rgba(255,107,0,0.25);
+            border: 1px solid rgba(255,107,0,0.4);
+            border-radius: 10px;
+            padding: 1px 7px;
+            font-size: 0.58rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-left: 6px;
+        }
+
+        /* ─── MAIN AREA ─── */
+        main {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: #06060A;
+            width: 100%;
+        }
+        .bg-overlay {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 70% 55% at 50% 100%, rgba(255,107,0,0.16) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0,0,0,0.5) 0%, transparent 100%);
+        }
+        .mandala-bg {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            width: 620px; height: 620px;
+            opacity: 0.04;
+            animation: spin 60s linear infinite;
+        }
+        @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+        .hero-content {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .girl-img {
+            position: absolute;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            height: 74%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 50px rgba(255,107,0,0.3));
+            z-index: 20;
+        }
+
+        /* ─── MONUMENTS ─── */
+        .mon { position: absolute; z-index: 15; cursor: pointer; }
+        .mon img { transition: filter 0.3s, transform 0.3s; }
+        .mon:hover img { filter: drop-shadow(0 0 30px rgba(255,215,0,0.6)); transform: scale(1.06); }
+        .mon-label {
+            position: absolute; bottom: -22px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.55rem; font-weight: 700; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--saffron);
+            white-space: nowrap; opacity: 0; transition: opacity 0.3s;
+        }
+        .mon:hover .mon-label { opacity: 1; }
+        .mon-1 { bottom:14%; left:8%;  width:175px; animation: float1 5s ease-in-out infinite; }
+        .mon-2 { top:10%;  left:10%; width:185px; animation: float2 6s ease-in-out 0.5s infinite; }
+        .mon-3 { top:8%;   right:8%; width:195px; animation: float3 5.5s ease-in-out 1s infinite; }
+        .mon-4 { bottom:12%; right:7%;  width:155px; animation: float4 4.8s ease-in-out 0.3s infinite; }
+        @keyframes float1 { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-12px) rotate(-4deg)} }
+        @keyframes float2 { 0%,100%{transform:translateY(0) rotate(5deg)}  50%{transform:translateY(-10px) rotate(5deg)} }
+        @keyframes float3 { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-14px) rotate(-5deg)} }
+        @keyframes float4 { 0%,100%{transform:translateY(0) rotate(4deg)}  50%{transform:translateY(-9px) rotate(4deg)} }
+
+        .quote-card {
+            position: absolute; bottom: 24px; left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+            background: rgba(10,10,15,0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,107,0,0.25);
+            border-radius: 24px;
+            padding: 18px 36px;
+            max-width: 560px; width: 90%;
+            text-align: center;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+        }
+        .quote-card p { font-size:0.78rem; font-style:italic; color:rgba(255,244,224,0.85); letter-spacing:0.05em; line-height:1.7; }
+        .quote-line { width:40px; height:2px; background:linear-gradient(90deg,transparent,var(--saffron),transparent); margin:10px auto 0; }
+
+        #pcv { position:absolute; inset:0; z-index:5; pointer-events:none; }
+
+        /* ─── GIRLS SAFETY MODAL ─── */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-box {
+            width: min(540px, 92vw);
+            max-height: 82vh;
+            background: linear-gradient(145deg, #0F0F1C, #15151F);
+            border: 1px solid rgba(255,107,157,0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 60px rgba(255,80,120,0.08);
+            transform: translateY(30px) scale(0.97);
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .modal-overlay.active .modal-box { transform: translateY(0) scale(1); }
+
+        .modal-header {
+            padding: 22px 24px 18px;
+            background: linear-gradient(135deg, rgba(255,80,120,0.18), rgba(255,107,0,0.08));
+            border-bottom: 1px solid rgba(255,107,157,0.2);
+            display: flex; align-items: center; gap: 14px;
+            flex-shrink: 0;
+        }
+        .modal-header-icon {
+            width: 46px; height: 46px;
+            background: linear-gradient(135deg, rgba(255,80,120,0.25), rgba(255,107,0,0.1));
+            border: 1px solid rgba(255,107,157,0.4);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .modal-title { font-family: 'Cinzel Decorative', serif; font-size: 1rem; color: #ff9ec4; }
+        .modal-subtitle { font-size: 0.62rem; color: var(--muted); margin-top: 3px; letter-spacing: 0.08em; }
+        .modal-close {
+            margin-left: auto;
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            cursor: pointer; color: var(--muted);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; transition: all 0.2s;
+        }
+        .modal-close:hover { background: rgba(255,80,120,0.2); color: #ff9ec4; border-color: rgba(255,107,157,0.4); }
+
+        .modal-body { overflow-y: auto; padding: 20px 24px 28px; }
+
+        .tip-category { margin-bottom: 22px; }
+        .tip-cat-title {
+            font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--saffron);
+            margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .tip-cat-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+        .tip-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-left: 3px solid;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+        }
+        .tip-card:hover { background: rgba(255,107,157,0.06); }
+        .tip-card.pink  { border-left-color: #ff6b9d; }
+        .tip-card.amber { border-left-color: var(--saffron); }
+        .tip-card.teal  { border-left-color: #4ecdc4; }
+        .tip-card.gold  { border-left-color: var(--gold); }
+
+        .tip-title {
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em;
+            color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;
+        }
+        .tip-title i { font-size: 0.75rem; opacity: 0.8; }
+        .tip-desc { font-size: 0.65rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
+
+        .emergency-strip {
+            background: linear-gradient(135deg, rgba(255,80,120,0.15), rgba(255,107,0,0.1));
+            border: 1px solid rgba(255,107,157,0.25);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex; flex-wrap: wrap; gap: 10px;
+            margin-top: 4px;
+        }
+        .em-num {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,107,157,0.2);
+            border-radius: 8px;
+            padding: 7px 12px;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .em-num:hover { background: rgba(255,80,120,0.2); border-color: rgba(255,107,157,0.5); }
+        .em-num i { color: #ff6b9d; font-size: 0.7rem; }
+        .em-num span { font-size: 0.65rem; font-weight: 700; color: #fff; }
+        .em-num small { font-size: 0.55rem; color: var(--muted); display: block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">
+            <div class="bar"></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+        </button>
+        <span class="logo">SANCHARI</span>
+    </div>
+    <div class="welcome-badge">Welcome</div>
+</header>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="body-wrap">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside id="sidebar">
+        <div class="search-wrap">
+            <input type="text" id="mainSearch" placeholder="🔍  Search state / UT...">
+        </div>
+
+        <div class="sidebar-scroll">
+
+            <!-- ── MY ACCOUNT SECTION ── -->
+            <p class="section-label">My Account</p>
+
+            <a href="bookings.html" class="nav-item">
+                <div class="nav-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                <span class="ni-name">Bookings</span>
+            </a>
+
+            <a href="favs.html" class="nav-item">
+                <div class="nav-icon"><i class="fa-solid fa-heart"></i></div>
+                <span class="ni-name">My Favourites</span>
+            </a>
+
+            <a href="my-bookings.html" class="nav-item">
+                <div class="nav-icon"><i class="fa-solid fa-ticket"></i></div>
+                <span class="ni-name">My Bookings</span>
+            </a>
+
+            <a href="cart.html" class="nav-item">
+                <div class="nav-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                <span class="ni-name">My Cart</span>
+            </a>
+
+            <div class="side-divider"></div>
+
+            <!-- ── GIRLS SAFETY ── -->
+            <p class="section-label">Safety</p>
+
+            <div class="nav-item safety" onclick="openSafetyModal()">
+                <div class="nav-icon"><i class="fa-solid fa-shield-heart"></i></div>
+                <span class="ni-name">Girls Safety</span>
+            </div>
+
+            <div class="side-divider"></div>
+
+            <!-- ── EXPLORE INDIA ── -->
+            <p class="section-label">Explore India</p>
+
+            <!-- States Dropdown -->
+            <div class="dd-section open" id="dd-states">
+                <button class="dd-btn saffron" onclick="toggleDD('dd-states')">
+                    <span>
+                        <i class="fa-solid fa-map" style="margin-right:8px;opacity:0.8;"></i>
+                        States
+                        <span class="count-badge" id="states-count">28</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <ul class="dd-list" id="states-list"></ul>
+            </div>
+
+            <!-- UTs Dropdown -->
+            <div class="dd-section" id="dd-uts">
+                <button class="dd-btn slate" onclick="toggleDD('dd-uts')">
+                    <span>
+                        <i class="fa-solid fa-landmark" style="margin-right:8px;opacity:0.8;"></i>
+                        Union Territories
+                        <span class="count-badge" id="uts-count">8</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+                <ul class="dd-list" id="uts-list"></ul>
+            </div>
+
+            <div class="side-divider"></div>
+
+            <!-- ── TRAVEL SUITE ── -->
+            <p class="section-label">Travel Suite</p>
+
+            <a href="food.html" class="nav-item">
+                <div class="nav-icon"><i class="fa-solid fa-utensils"></i></div>
+                <span class="ni-name">Food Recommendations</span>
+            </a>
+            <a href="vlogs.html" class="nav-item">
+                <div class="nav-icon"><i class="fa-solid fa-play"></i></div>
+                <span class="ni-name">Vlog Links</span>
+            </a>
+
+        </div>
+    </aside>
+
+    <!-- ═══ MAIN ═══ -->
+    <main>
+        <canvas id="pcv"></canvas>
+
+        <svg class="mandala-bg" viewBox="0 0 620 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="310" cy="310" r="300" stroke="#FFD700" stroke-width="0.8" stroke-dasharray="12 8"/>
+            <circle cx="310" cy="310" r="250" stroke="#FF6B00" stroke-width="0.5" stroke-dasharray="4 14"/>
+            <circle cx="310" cy="310" r="200" stroke="#FFD700" stroke-width="0.8" stroke-dasharray="20 6"/>
+            <line x1="310" y1="10"  x2="310" y2="610" stroke="#FFD700" stroke-width="0.5"/>
+            <line x1="10"  y1="310" x2="610" y2="310" stroke="#FFD700" stroke-width="0.5"/>
+            <line x1="97"  y1="97"  x2="523" y2="523" stroke="#FFD700" stroke-width="0.5"/>
+            <line x1="523" y1="97"  x2="97"  y2="523" stroke="#FFD700" stroke-width="0.5"/>
+        </svg>
+
+        <div class="bg-overlay"></div>
+
+        <div class="hero-content">
+            <div class="mon mon-1">
+                <img src="images/Taj.png" alt="Taj Mahal">
+                <div class="mon-label">Taj Mahal</div>
+            </div>
+            <div class="mon mon-2">
+                <img src="images/fort.png" alt="Red Fort">
+                <div class="mon-label">Red Fort</div>
+            </div>
+            <div class="mon mon-3">
+                <img src="images/temple.png" alt="Temple">
+                <div class="mon-label">Temple</div>
+            </div>
+            <div class="mon mon-4">
+                <img src="images/charminar.png" alt="Charminar">
+                <div class="mon-label">Charminar</div>
+            </div>
+            <img class="girl-img" src="images/girl.png" alt="Traveler">
+        </div>
+
+        <div class="quote-card">
+            <p>"Experience India, where every stone tells a story and every journey becomes a memory"</p>
+            <div class="quote-line"></div>
+        </div>
+    </main>
+</div>
+
+<!-- ═══ GIRLS SAFETY MODAL ═══ -->
+<div class="modal-overlay" id="safetyModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-header-icon">🛡️</div>
+            <div>
+                <div class="modal-title">Girls Safety</div>
+                <div class="modal-subtitle">Travel Precautions &amp; Safety Tips for Women</div>
+            </div>
+            <button class="modal-close" onclick="closeSafetyModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="tip-category">
+                <div class="tip-cat-title">Before You Travel</div>
+
+                <div class="tip-card pink">
+                    <div class="tip-title"><i class="fa-solid fa-share-nodes" style="color:#ff6b9d"></i> Share Your Itinerary</div>
+                    <div class="tip-desc">Always share your travel plan, hotel name, and route with a trusted family member or friend. Check in with them at every stop.</div>
+                </div>
+
+                <div class="tip-card amber">
+                    <div class="tip-title"><i class="fa-solid fa-mobile-screen" style="color:var(--saffron)"></i> Download Safety Apps</div>
+                    <div class="tip-desc">Keep apps like Himmat Plus (Delhi Police), Nirbhaya (Bystander), or Shakti (women helpline) installed and ready on your phone.</div>
+                </div>
+
+                <div class="tip-card teal">
+                    <div class="tip-title"><i class="fa-solid fa-battery-full" style="color:#4ecdc4"></i> Keep Devices Charged</div>
+                    <div class="tip-desc">Carry a portable power bank. A dead phone in an unfamiliar city can be a serious safety risk. Always have 50%+ battery before stepping out.</div>
+                </div>
+
+                <div class="tip-card gold">
+                    <div class="tip-title"><i class="fa-solid fa-copy" style="color:var(--gold)"></i> Keep Copies of Documents</div>
+                    <div class="tip-desc">Carry photocopies of your Aadhaar, ID, and hotel bookings. Store digital copies on Google Drive or email to yourself.</div>
+                </div>
+            </div>
+
+            <div class="tip-category">
+                <div class="tip-cat-title">While Travelling</div>
+
+                <div class="tip-card pink">
+                    <div class="tip-title"><i class="fa-solid fa-cab" style="color:#ff6b9d"></i> Use Verified Transport Only</div>
+                    <div class="tip-desc">Book cabs only via official apps like Ola, Uber, or Rapido. Always verify the number plate before boarding. Share ride details with someone you trust.</div>
+                </div>
+
+                <div class="tip-card amber">
+                    <div class="tip-title"><i class="fa-solid fa-eye" style="color:var(--saffron)"></i> Stay Alert in Crowds</div>
+                    <div class="tip-desc">Be aware of your surroundings in crowded places like markets, buses, and trains. Keep your bag in front and valuables close to you.</div>
+                </div>
+
+                <div class="tip-card teal">
+                    <div class="tip-title"><i class="fa-solid fa-moon" style="color:#4ecdc4"></i> Avoid Late Night Solo Travel</div>
+                    <div class="tip-desc">Plan travel to reach your destination before dark. If unavoidable, stick to well-lit, busy roads and use trusted transport only.</div>
+                </div>
+
+                <div class="tip-card gold">
+                    <div class="tip-title"><i class="fa-solid fa-person-dress" style="color:var(--gold)"></i> Dress for the Region</div>
+                    <div class="tip-desc">In conservative areas and religious sites, wearing modest clothing (dupatta, covered shoulders) helps avoid unwanted attention and shows respect.</div>
+                </div>
+
+                <div class="tip-card pink">
+                    <div class="tip-title"><i class="fa-solid fa-hotel" style="color:#ff6b9d"></i> Choose Trusted Stays</div>
+                    <div class="tip-desc">Book hotels with verified reviews. Check if the room door locks properly from inside. Prefer women-friendly hotels or hostels when available.</div>
+                </div>
+            </div>
+
+            <div class="tip-category">
+                <div class="tip-cat-title">If You Feel Unsafe</div>
+
+                <div class="tip-card amber">
+                    <div class="tip-title"><i class="fa-solid fa-bullhorn" style="color:var(--saffron)"></i> Speak Up Loudly</div>
+                    <div class="tip-desc">If someone makes you uncomfortable, speak loudly and firmly. Don't hesitate to shout for help in public — bystanders in India often respond and assist.</div>
+                </div>
+
+                <div class="tip-card pink">
+                    <div class="tip-title"><i class="fa-solid fa-map-pin" style="color:#ff6b9d"></i> Go to Safe Spaces</div>
+                    <div class="tip-desc">Head to a police station, hospital, mall, or bank — all are considered safe spaces. Most railway stations have Women Helpdesks.</div>
+                </div>
+
+                <div class="tip-card teal">
+                    <div class="tip-title"><i class="fa-solid fa-location-crosshairs" style="color:#4ecdc4"></i> Send Live Location</div>
+                    <div class="tip-desc">Use WhatsApp Live Location or Google Maps Share Location to let someone track you in real-time if you feel threatened.</div>
+                </div>
+            </div>
+
+            <!-- Emergency Numbers -->
+            <div class="tip-cat-title" style="margin-bottom:12px;">Emergency Helplines</div>
+            <div class="emergency-strip">
+                <div class="em-num">
+                    <i class="fa-solid fa-phone"></i>
+                    <div><span>112</span><small>National Emergency</small></div>
+                </div>
+                <div class="em-num">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div><span>1091</span><small>Women Helpline</small></div>
+                </div>
+                <div class="em-num">
+                    <i class="fa-solid fa-car-burst"></i>
+                    <div><span>100</span><small>Police</small></div>
+                </div>
+                <div class="em-num">
+                    <i class="fa-solid fa-truck-medical"></i>
+                    <div><span>108</span><small>Ambulance</small></div>
+                </div>
+                <div class="em-num">
+                    <i class="fa-solid fa-train"></i>
+                    <div><span>182</span><small>Railway Helpline</small></div>
+                </div>
+                <div class="em-num">
+                    <i class="fa-solid fa-house-chimney-crack"></i>
+                    <div><span>181</span><small>Women in Distress</small></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const statesData = [
+    { name: "Andhra Pradesh", cap: "Amaravati", districts: ["Anantapur","Chittoor","East Godavari","Guntur","Krishna","Kurnool","Prakasam","Srikakulam","Sri Potti Sriramulu Nellore","Visakhapatnam","Vizianagaram","West Godavari","YSR Kadapa"] },
+    { name: "Arunachal Pradesh", cap: "Itanagar", districts: ["Anjaw","Changlang","East Kameng","East Siang","Kamle","Kra Daadi","Kurung Kumey","Lohit","Longding","Lower Dibang Valley","Tawang","West Siang"] },
+    { name: "Assam", cap: "Dispur", districts: ["Bajali","Baksa","Barpeta","Biswanath","Cachar","Dhemaji","Dhubri","Dibrugarh","Goalpara","Jorhat","Kamrup","Nagaon","Sivasagar","Tinsukia"] },
+    { name: "Bihar", cap: "Patna", districts: ["Araria","Aurangabad","Bhagalpur","Darbhanga","Gaya","Muzaffarpur","Nalanda","Patna","Saran","Vaishali","West Champaran"] },
+    { name: "Chhattisgarh", cap: "Raipur", districts: ["Balod","Bastar","Bilaspur","Durg","Jashpur","Korba","Raigarh","Raipur","Rajnandgaon","Surguja"] },
+    { name: "Goa", cap: "Panaji", districts: ["North Goa","South Goa"] },
+    { name: "Gujarat", cap: "Gandhinagar", districts: ["Ahmedabad","Amreli","Anand","Bharuch","Bhavnagar","Gandhinagar","Jamnagar","Junagadh","Kutch","Rajkot","Surat","Vadodara","Valsad"] },
+    { name: "Haryana", cap: "Chandigarh", districts: ["Ambala","Faridabad","Gurugram","Hisar","Karnal","Kurukshetra","Panipat","Rohtak","Sirsa","Sonipat","Yamunanagar"] },
+    { name: "Himachal Pradesh", cap: "Shimla", districts: ["Bilaspur","Chamba","Hamirpur","Kangra","Kullu","Mandi","Shimla","Solan","Una"] },
+    { name: "Jharkhand", cap: "Ranchi", districts: ["Bokaro","Dhanbad","Dumka","East Singhbhum","Hazaribagh","Jamtara","Ranchi","Sahibganj"] },
+    { name: "Karnataka", cap: "Bengaluru", districts: ["Bagalkot","Ballari","Belagavi","Bengaluru Rural","Bengaluru Urban","Chikkamagaluru","Dakshina Kannada","Dharwad","Hassan","Mysuru","Tumakuru","Udupi","Uttara Kannada"] },
+    { name: "Kerala", cap: "Thiruvananthapuram", districts: ["Alappuzha","Ernakulam","Idukki","Kannur","Kasaragod","Kollam","Kottayam","Kozhikode","Malappuram","Palakkad","Thiruvananthapuram","Thrissur","Wayanad"] },
+    { name: "Madhya Pradesh", cap: "Bhopal", districts: ["Bhopal","Gwalior","Indore","Jabalpur","Rewa","Sagar","Ujjain","Vidisha"] },
+    { name: "Maharashtra", cap: "Mumbai", districts: ["Ahmednagar","Amravati","Chhatrapati Sambhajinagar","Kolhapur","Mumbai City","Mumbai Suburban","Nagpur","Nashik","Pune","Thane"] },
+    { name: "Manipur", cap: "Imphal", districts: ["Bishnupur","Churachandpur","Imphal East","Imphal West","Senapati","Thoubal","Ukhrul"] },
+    { name: "Meghalaya", cap: "Shillong", districts: ["East Garo Hills","East Jaintia Hills","East Khasi Hills","North Garo Hills","Ri Bhoi","South Garo Hills","West Garo Hills","West Jaintia Hills","West Khasi Hills"] },
+    { name: "Mizoram", cap: "Aizawl", districts: ["Aizawl","Champhai","Kolasib","Lawngtlai","Lunglei","Mamit","Saiha","Serchhip"] },
+    { name: "Nagaland", cap: "Kohima", districts: ["Dimapur","Kiphire","Kohima","Mokokchung","Mon","Peren","Phek","Tuensang","Wokha","Zunheboto"] },
+    { name: "Odisha", cap: "Bhubaneswar", districts: ["Angul","Balasore","Bhubaneswar","Cuttack","Dhenkanal","Ganjam","Jharsuguda","Kalahandi","Khordha","Puri","Sambalpur","Sundargarh"] },
+    { name: "Punjab", cap: "Chandigarh", districts: ["Amritsar","Bathinda","Faridkot","Gurdaspur","Hoshiarpur","Jalandhar","Ludhiana","Patiala","Sangrur"] },
+    { name: "Rajasthan", cap: "Jaipur", districts: ["Ajmer","Alwar","Barmer","Bharatpur","Bikaner","Chittorgarh","Jaipur","Jaisalmer","Jodhpur","Kota","Nagaur","Udaipur"] },
+    { name: "Sikkim", cap: "Gangtok", districts: ["Gangtok","Gyalshing","Namchi","Pakyong","Soreng","Mangan"] },
+    { name: "Tamil Nadu", cap: "Chennai", districts: ["Chennai","Coimbatore","Cuddalore","Erode","Madurai","Nagapattinam","Nilgiris","Salem","Thanjavur","Tiruchirappalli","Tirunelveli","Vellore"] },
+    { name: "Telangana", cap: "Hyderabad", districts: ["Adilabad","Hanumakonda","Hyderabad","Jagtial","Karimnagar","Khammam","Mahabubnagar","Medak","Medchal-Malkajgiri","Nalgonda","Nizamabad","Rangareddy","Warangal"] },
+    { name: "Tripura", cap: "Agartala", districts: ["Dhalai","Gomati","Khowai","North Tripura","South Tripura","West Tripura"] },
+    { name: "Uttar Pradesh", cap: "Lucknow", districts: ["Agra","Aligarh","Ayodhya","Gorakhpur","Jhansi","Kanpur Nagar","Lucknow","Mathura","Meerut","Prayagraj","Varanasi"] },
+    { name: "Uttarakhand", cap: "Dehradun", districts: ["Almora","Chamoli","Dehradun","Haridwar","Nainital","Pithoragarh","Tehri Garhwal","Uttarkashi"] },
+    { name: "West Bengal", cap: "Kolkata", districts: ["Darjeeling","Howrah","Jalpaiguri","Kolkata","Malda","Murshidabad","Nadia","North 24 Parganas","Purba Medinipur","South 24 Parganas"] }
+];
+
+const utsData = [
+    { name: "Andaman & Nicobar", cap: "Port Blair", districts: ["Nicobar","North and Middle Andaman","South Andaman"] },
+    { name: "Chandigarh", cap: "Chandigarh", districts: ["Chandigarh"] },
+    { name: "Dadra & NH and Daman & Diu", cap: "Daman", districts: ["Dadra and Nagar Haveli","Daman","Diu"] },
+    { name: "Lakshadweep", cap: "Kavaratti", districts: ["Lakshadweep"] },
+    { name: "Delhi", cap: "New Delhi", districts: ["Central Delhi","East Delhi","New Delhi","North Delhi","North West Delhi","South Delhi","West Delhi"] },
+    { name: "Puducherry", cap: "Puducherry", districts: ["Karaikal","Mahe","Puducherry","Yanam"] },
+    { name: "Jammu & Kashmir", cap: "Srinagar / Jammu", districts: ["Anantnag","Baramulla","Budgam","Jammu","Kathua","Kupwara","Pulwama","Rajouri","Srinagar","Udhampur"] },
+    { name: "Ladakh", cap: "Leh", districts: ["Kargil","Leh"] }
+];
+
+// ── SIDEBAR TOGGLE ────────────────────────────────────────────────────────────
+function toggleSidebar() {
+    const sidebar  = document.getElementById('sidebar');
+    const overlay  = document.getElementById('sidebarOverlay');
+    const btn      = document.getElementById('hamburgerBtn');
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('active');
+    btn.classList.toggle('active');
+}
+
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+    document.getElementById('hamburgerBtn').classList.remove('active');
+}
+
+// ── DROPDOWN TOGGLE ───────────────────────────────────────────────────────────
+function toggleDD(id) {
+    document.getElementById(id).classList.toggle('open');
+}
+
+// ── POPULATE SIDEBAR LISTS ────────────────────────────────────────────────────
+function populateList(data, listId) {
+    const ul = document.getElementById(listId);
+    ul.innerHTML = '';
+    data.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'state-item';
+        li.setAttribute('data-name', item.name.toUpperCase());
+        li.innerHTML = `
+            <span class="si-name">${item.name}</span>
+            <span class="si-cap"><b>Cap:</b>${item.cap}</span>
+        `;
+        li.addEventListener('click', () => {
+            try { localStorage.setItem('selectedState', JSON.stringify(item)); } catch(e) {}
+            window.location.href = 'states.html';
+        });
+        ul.appendChild(li);
+    });
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────────
+document.getElementById('mainSearch').addEventListener('input', function () {
+    const q = this.value.toUpperCase().trim();
+    let sFound = false, uFound = false;
+    document.querySelectorAll('#states-list .state-item').forEach(li => {
+        const match = !q || li.getAttribute('data-name').includes(q);
+        li.style.display = match ? '' : 'none';
+        if (match) sFound = true;
+    });
+    document.querySelectorAll('#uts-list .state-item').forEach(li => {
+        const match = !q || li.getAttribute('data-name').includes(q);
+        li.style.display = match ? '' : 'none';
+        if (match) uFound = true;
+    });
+    if (q.length > 0) {
+        document.getElementById('dd-states').classList.toggle('open', sFound);
+        document.getElementById('dd-uts').classList.toggle('open', uFound);
+    } else {
+        document.getElementById('dd-states').classList.add('open');
+        document.getElementById('dd-uts').classList.remove('open');
+    }
+});
+
+// ── SAFETY MODAL ──────────────────────────────────────────────────────────────
+function openSafetyModal() {
+    document.getElementById('safetyModal').classList.add('active');
+    closeSidebar();
+}
+function closeSafetyModal() {
+    document.getElementById('safetyModal').classList.remove('active');
+}
+document.getElementById('safetyModal').addEventListener('click', function(e) {
+    if (e.target === this) closeSafetyModal();
+});
+
+// ── PARTICLES ─────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('pcv');
+const ctx    = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+const clrs = ['#FF6B00','#FFD700','#FF9A3C','#FFA040'];
+const pts  = Array.from({length:60}, () => ({
+    x:  Math.random() * canvas.width,
+    y:  Math.random() * canvas.height,
+    r:  Math.random() * 1.6 + 0.3,
+    dx: (Math.random() - 0.5) * 0.35,
+    dy: -(Math.random() * 0.4 + 0.15),
+    a:  Math.random() * 0.45 + 0.1,
+    c:  clrs[Math.floor(Math.random() * clrs.length)]
+}));
+(function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pts.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = p.c;
+        ctx.globalAlpha = p.a;
+        ctx.fill();
+        p.x += p.dx; p.y += p.dy;
+        if (p.y < 0)  p.y = canvas.height;
+        if (p.x < 0)  p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+})();
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+    populateList(statesData, 'states-list');
+    populateList(utsData,    'uts-list');
+    document.getElementById('states-count').textContent = statesData.length;
+    document.getElementById('uts-count').textContent    = utsData.length;
+});
+</script>
+</body>
+</html>

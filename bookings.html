@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanchari — Budget & Bookings</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=Rajdhani:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root {
+  /* doc2 palette */
+  --bg:#080810; --surface:#10101a; --card:#161620; --border:#26263a;
+  --accent:#ff6b35; --accent2:#ffd700; --accent3:#00d4aa;
+  --text:#f0f0f5; --muted:#7777aa; --purple:#9b59b6; --student:#e74c3c;
+  /* doc1 sidebar palette */
+  --saffron:#FF6B00; --gold:#FFD700; --deep:#0A0A0F;
+  --panel:#0F0F18; --panel2:#13131E;
+  --s-border:rgba(255,107,0,0.15); --s-text:#E8E0D0; --s-muted:rgba(255,255,255,0.35);
+  --sidebar-w:300px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(255,107,53,.09) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(0,212,170,.07) 0%,transparent 55%);pointer-events:none;z-index:0;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--saffron);border-radius:4px;}
+
+/* ═══════════════════════════════════════════
+   ── FULL SIDEBAR (from doc1) ──
+═══════════════════════════════════════════ */
+.sidebar-overlay-main{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(4px);
+  z-index:150;
+  opacity:0;pointer-events:none;
+  transition:opacity .35s ease;
+}
+.sidebar-overlay-main.active{opacity:1;pointer-events:all;}
+
+aside#sidebar{
+  position:fixed;top:58px;left:0;
+  width:var(--sidebar-w);
+  height:calc(100vh - 58px);
+  background:var(--panel);
+  border-right:1px solid var(--s-border);
+  display:flex;flex-direction:column;
+  z-index:160;
+  transform:translateX(-100%);
+  transition:transform .38s cubic-bezier(.77,0,.175,1);
+  box-shadow:6px 0 40px rgba(0,0,0,.6);
+  font-family:'Rajdhani',sans-serif;
+}
+aside#sidebar.open{transform:translateX(0);}
+
+.search-wrap{
+  padding:14px 12px 10px;
+  background:var(--panel2);
+  border-bottom:1px solid var(--s-border);
+  flex-shrink:0;
+}
+.search-wrap input{
+  width:100%;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,107,0,.2);
+  border-radius:8px;
+  padding:9px 12px;
+  color:var(--s-text);
+  font-family:'Rajdhani',sans-serif;
+  font-size:.75rem;font-weight:500;
+  outline:none;
+  transition:border-color .3s;
+}
+.search-wrap input::placeholder{color:var(--s-muted);}
+.search-wrap input:focus{border-color:var(--saffron);}
+
+.sidebar-scroll{flex:1;overflow-y:auto;overflow-x:hidden;}
+
+.section-label{
+  font-size:.55rem;font-weight:700;letter-spacing:.2em;
+  color:var(--s-muted);text-transform:uppercase;
+  padding:14px 16px 6px;
+}
+
+/* nav items */
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 16px;cursor:pointer;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  text-decoration:none;
+  transition:background .18s;
+}
+.nav-item:hover{background:rgba(255,107,0,.1);}
+.nav-item:hover .ni-name{color:var(--saffron);}
+.nav-icon{
+  width:30px;height:30px;
+  background:rgba(255,107,0,.12);
+  border:1px solid rgba(255,107,0,.2);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;color:var(--saffron);
+  flex-shrink:0;transition:all .2s;
+}
+.nav-item:hover .nav-icon{background:rgba(255,107,0,.25);}
+.ni-name{
+  font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:rgba(255,255,255,.8);
+  transition:color .2s;
+}
+
+/* Girls Safety special */
+.nav-item.safety{border:none;}
+.nav-item.safety .nav-icon{background:rgba(255,80,120,.15);border-color:rgba(255,80,120,.3);color:#ff6b9d;}
+.nav-item.safety .ni-name{color:#ff9ec4;}
+.nav-item.safety:hover{background:rgba(255,80,120,.1);}
+.nav-item.safety:hover .nav-icon{background:rgba(255,80,120,.28);}
+.nav-item.safety:hover .ni-name{color:#ff6b9d;}
+
+.side-divider{height:1px;background:linear-gradient(90deg,transparent,var(--s-border),transparent);margin:6px 12px;}
+
+/* dropdown sections */
+.dd-section{border-bottom:1px solid var(--s-border);}
+.dd-btn{
+  width:100%;display:flex;justify-content:space-between;align-items:center;
+  padding:13px 16px;
+  font-family:'Rajdhani',sans-serif;font-size:.68rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:#fff;
+  cursor:pointer;border:none;outline:none;transition:background .2s;
+}
+.dd-btn.saffron{background:linear-gradient(90deg,rgba(255,107,0,.85),rgba(232,80,0,.85));}
+.dd-btn.slate{background:rgba(255,255,255,.04);}
+.dd-btn.saffron:hover{background:linear-gradient(90deg,#FF6B00,#e85000);}
+.dd-btn.slate:hover{background:rgba(255,255,255,.07);}
+.dd-btn .arrow{font-size:.55rem;transition:transform .3s;}
+.dd-section.open .dd-btn .arrow{transform:rotate(180deg);}
+
+.dd-list{max-height:0;overflow:hidden;transition:max-height .45s ease;background:var(--panel2);}
+.dd-section.open .dd-list{max-height:1200px;overflow-y:auto;}
+
+.state-item{
+  display:flex;flex-direction:column;
+  padding:10px 16px;
+  border-bottom:1px solid rgba(255,255,255,.04);
+  cursor:pointer;transition:background .18s;
+}
+.state-item:hover{background:rgba(255,107,0,.08);}
+.state-item:hover .si-name{color:var(--saffron);}
+.si-name{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.8);transition:color .2s;}
+.si-cap{font-size:.6rem;color:var(--s-muted);margin-top:2px;}
+.si-cap b{color:var(--saffron);margin-right:3px;}
+
+.count-badge{
+  background:rgba(255,107,0,.25);border:1px solid rgba(255,107,0,.4);
+  border-radius:10px;padding:1px 7px;font-size:.58rem;font-weight:700;color:var(--gold);margin-left:6px;
+}
+
+/* ═══════════════════════════════════════════
+   ── HEADER ──
+═══════════════════════════════════════════ */
+header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(8,8,16,.97);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:58px;gap:1rem;
+}
+.header-left{display:flex;align-items:center;gap:16px;}
+
+/* hamburger */
+.hamburger-btn{
+  width:40px;height:40px;
+  background:rgba(255,107,0,.1);
+  border:1px solid rgba(255,107,0,.25);
+  border-radius:10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:all .3s;flex-shrink:0;
+}
+.hamburger-btn:hover{background:rgba(255,107,0,.2);border-color:var(--saffron);}
+.hamburger-btn .bar{width:20px;height:2px;background:var(--saffron);border-radius:2px;transition:all .35s cubic-bezier(.68,-.55,.27,1.55);transform-origin:center;}
+.hamburger-btn.active .bar:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger-btn.active .bar:nth-child(2){opacity:0;transform:scaleX(0);}
+.hamburger-btn.active .bar:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+.logo{
+  font-family:'Cinzel Decorative',serif;font-size:1.45rem;font-weight:900;
+  background:linear-gradient(135deg,#FF6B00,#FFD700,#FF6B00);
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 3s linear infinite;
+  letter-spacing:.05em;text-decoration:none;
+}
+@keyframes shimmer{0%{background-position:0% center}100%{background-position:200% center}}
+
+.header-tagline{font-size:.62rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:'DM Sans',sans-serif;}
+
+.header-actions{display:flex;gap:.7rem;align-items:center;}
+.hdr-btn{background:var(--card);border:1px solid var(--border);border-radius:30px;color:var(--text);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.82rem;padding:.45rem 1rem;cursor:pointer;display:flex;align-items:center;gap:.45rem;transition:all .2s;}
+.hdr-btn:hover{border-color:var(--accent);color:var(--accent);}
+.hdr-btn.cart-main{background:var(--accent);border-color:var(--accent);color:#fff;}
+.hdr-btn.cart-main:hover{background:#e85520;}
+.hdr-count{background:var(--accent2);color:#000;border-radius:50%;width:19px;height:19px;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.fav-count{background:#e74c3c;color:#fff;border-radius:50%;width:19px;height:19px;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+/* ═══════════════════════════════════════════
+   ── MAIN NAV ──
+═══════════════════════════════════════════ */
+.main-nav{position:relative;z-index:10;display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);}
+.nav-tab{padding:.85rem 1.5rem;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+.nav-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.nav-tab:hover{color:var(--text);}
+
+/* ═══════════════════════════════════════════
+   ── PAGE SECTIONS ──
+═══════════════════════════════════════════ */
+.page-section{display:none;position:relative;z-index:1;}
+.page-section.active{display:block;}
+
+/* hero */
+.hero{position:relative;z-index:1;text-align:center;padding:4rem 2rem 2.5rem;}
+.hero-label{display:inline-block;background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.3);color:var(--accent);font-size:.75rem;letter-spacing:3px;text-transform:uppercase;padding:.4rem 1.2rem;border-radius:30px;margin-bottom:1.5rem;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,4rem);font-weight:900;line-height:1.05;margin-bottom:1rem;}
+.hero h1 span{color:var(--accent);}
+.hero p{color:var(--muted);font-size:1rem;max-width:500px;margin:0 auto 2rem;}
+
+.search-bar{display:flex;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:50px;max-width:520px;margin:0 auto;padding:.4rem .4rem .4rem 1.5rem;gap:.5rem;}
+.search-bar input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;}
+.search-bar input::placeholder{color:var(--muted);}
+.search-bar button{background:var(--accent);border:none;border-radius:40px;color:#fff;padding:.6rem 1.4rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;transition:all .2s;}
+.search-bar button:hover{background:#e85520;}
+
+/* student banner */
+.student-banner{position:relative;z-index:1;background:linear-gradient(135deg,rgba(155,89,182,.15),rgba(231,76,60,.1));border:1px solid rgba(155,89,182,.4);border-radius:16px;max-width:1200px;margin:1.5rem auto 0;padding:1.2rem 1.8rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.student-banner-left{display:flex;align-items:center;gap:1rem;}
+.student-icon{font-size:2.2rem;}
+.student-info h3{font-size:1rem;font-weight:700;color:var(--accent2);margin-bottom:.2rem;}
+.student-info p{font-size:.8rem;color:var(--muted);}
+.student-badge{background:linear-gradient(135deg,var(--purple),#e74c3c);color:#fff;font-size:.78rem;font-weight:700;padding:.4rem 1rem;border-radius:20px;white-space:nowrap;}
+.student-verify-btn{background:transparent;border:1px solid var(--purple);color:var(--purple);border-radius:20px;padding:.4rem 1rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.student-verify-btn:hover{background:var(--purple);color:#fff;}
+
+/* budget filter */
+.budget-filter-row{position:relative;z-index:1;max-width:1200px;margin:1.5rem auto 0;padding:0 2rem;}
+.budget-filter-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:.8rem;}
+.budget-slider-wrap{display:flex;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.5rem;gap:1rem;}
+.budget-slider{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) 50%,var(--border) 50%,var(--border) 100%);outline:none;}
+.budget-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent2);cursor:pointer;border:2px solid #000;box-shadow:0 0 10px rgba(255,215,0,.4);}
+.budget-val{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--accent2);min-width:80px;text-align:right;}
+.budget-quick{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;}
+.bq-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:.3rem .8rem;font-size:.75rem;cursor:pointer;transition:all .2s;}
+.bq-btn.active,.bq-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* filter tabs */
+.filters{position:relative;z-index:1;display:flex;gap:.7rem;justify-content:center;padding:1.5rem 2rem 0;flex-wrap:wrap;}
+.filter-tab{background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:30px;padding:.45rem 1.2rem;font-size:.85rem;cursor:pointer;transition:all .2s;font-weight:500;}
+.filter-tab.active,.filter-tab:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* section title */
+.section-title{position:relative;z-index:1;font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;padding:2rem 2rem 1rem;max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;}
+.section-title span{color:var(--accent);}
+.section-subtitle{font-size:.82rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;}
+
+/* deals strip */
+.deals-strip{position:relative;z-index:1;max-width:1200px;margin:0 auto 1rem;padding:0 2rem;display:flex;gap:1rem;flex-wrap:wrap;}
+.deal-chip{display:flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,rgba(255,215,0,.1),rgba(255,107,53,.08));border:1px solid rgba(255,215,0,.3);border-radius:10px;padding:.55rem 1rem;font-size:.78rem;}
+.deal-chip .d-icon{font-size:1.1rem;}
+.deal-chip strong{color:var(--accent2);}
+
+/* trips grid */
+.trips-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;padding:0 2rem 3rem;max-width:1200px;margin:0 auto;}
+.trip-card{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:all .3s cubic-bezier(.25,.8,.25,1);position:relative;opacity:0;transform:translateY(25px);animation:fadeUp .5s forwards;}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+.trip-card:hover{transform:translateY(-6px);border-color:rgba(255,107,53,.4);box-shadow:0 20px 50px rgba(0,0,0,.5);}
+.trip-card-img{height:210px;position:relative;overflow:hidden;}
+.trip-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s;display:block;}
+.img-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:4.5rem;transition:transform .5s;position:absolute;top:0;left:0;}
+.trip-card:hover .trip-card-img img,.trip-card:hover .img-fallback{transform:scale(1.06);}
+.trip-card-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,rgba(8,8,16,.97) 100%);pointer-events:none;}
+.img-upload-overlay{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;z-index:3;gap:.3rem;}
+.trip-card:hover .img-upload-overlay{opacity:1;}
+.img-upload-overlay .cam{font-size:1.8rem;}
+.img-upload-overlay span{font-size:.78rem;color:#fff;font-weight:600;}
+.img-upload-input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:4;}
+.badge{position:absolute;top:12px;left:12px;z-index:5;font-size:.68rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.28rem .65rem;border-radius:20px;}
+.badge-yellow{background:var(--accent2);color:#000;}
+.badge-hot{background:var(--accent);color:#fff;}
+.badge-new{background:var(--accent3);color:#000;}
+.badge-spiritual{background:linear-gradient(135deg,#f39c12,#e74c3c);color:#fff;}
+.badge-free{background:linear-gradient(135deg,#00d4aa,#00b894);color:#000;animation:pulseFree 2s infinite;}
+@keyframes pulseFree{0%,100%{box-shadow:0 0 0 0 rgba(0,212,170,.4);}50%{box-shadow:0 0 0 6px rgba(0,212,170,0);}}
+.fav-btn-card{position:absolute;top:12px;right:12px;z-index:5;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all .2s;}
+.fav-btn-card:hover,.fav-btn-card.faved{background:rgba(231,76,60,.25);border-color:#e74c3c;}
+.trip-duration{position:absolute;bottom:14px;left:12px;z-index:5;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);color:#fff;font-size:.75rem;font-weight:600;padding:.28rem .65rem;border-radius:20px;border:1px solid rgba(255,255,255,.1);}
+.trip-card-body{padding:1.1rem 1.2rem 1.2rem;}
+.trip-route{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:1px;margin-bottom:.25rem;}
+.trip-route .arrow{color:var(--accent);margin:0 .3rem;}
+.trip-rating-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;}
+.stars{color:var(--accent2);font-size:.82rem;}
+.reviews{color:var(--muted);font-size:.75rem;}
+.trip-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem;}
+.tag{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);font-size:.7rem;padding:.2rem .55rem;border-radius:20px;}
+.budget-breakdown{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;margin-bottom:.9rem;}
+.budget-title{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:.55rem;font-weight:600;}
+.budget-row{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;padding:.22rem 0;}
+.budget-row .lbl{color:var(--muted);}
+.budget-row .amt{font-weight:600;}
+.budget-row.total{border-top:1px dashed var(--border);margin-top:.4rem;padding-top:.45rem;font-size:.9rem;}
+.budget-row.total .lbl{color:var(--text);font-weight:600;}
+.budget-row.total .amt{color:var(--accent2);font-size:1.05rem;font-weight:700;}
+.trip-card-footer{display:flex;align-items:center;justify-content:space-between;gap:.7rem;}
+.per-person{font-size:.77rem;color:var(--muted);}
+.per-person strong{color:var(--accent2);font-size:1.05rem;}
+.card-actions{display:flex;gap:.5rem;}
+.book-btn{background:linear-gradient(135deg,var(--accent),#e85520);border:none;border-radius:30px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;padding:.6rem 1.3rem;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.book-btn:hover{transform:scale(1.04);box-shadow:0 6px 20px rgba(255,107,53,.4);}
+.book-btn.free-trip{background:linear-gradient(135deg,var(--accent3),#00b894);color:#000;}
+.cart-add-btn{background:var(--card);border:1px solid var(--border);border-radius:30px;color:var(--text);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;padding:.6rem .9rem;cursor:pointer;transition:all .2s;}
+.cart-add-btn:hover{border-color:var(--accent3);color:var(--accent3);}
+
+/* availability */
+.availability-bar{height:5px;background:var(--border);border-radius:3px;margin-top:.7rem;overflow:hidden;}
+.avail-fill{height:100%;border-radius:3px;transition:width .5s;}
+.avail-full{background:linear-gradient(90deg,#e74c3c,#c0392b);}
+.avail-high{background:linear-gradient(90deg,var(--accent),#e85520);}
+.avail-low{background:linear-gradient(90deg,var(--accent3),#00b894);}
+.avail-label{font-size:.68rem;color:var(--muted);margin-top:.3rem;}
+
+/* summer hero */
+.summer-hero{background:linear-gradient(135deg,rgba(255,165,0,.1),rgba(255,107,53,.08));border:1px solid rgba(255,165,0,.3);border-radius:20px;max-width:1200px;margin:0 auto 1.5rem;padding:2rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center;}
+.summer-hero h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;margin-bottom:.5rem;}
+.summer-icon{font-size:4rem;}
+
+/* bookings page */
+.bookings-page{padding:2rem;max-width:1200px;margin:0 auto;}
+.booking-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--accent2);line-height:1;}
+.stat-label{font-size:.78rem;color:var(--muted);margin-top:.3rem;}
+.booking-list{display:flex;flex-direction:column;gap:1rem;}
+.booking-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+.booking-emoji{font-size:2.5rem;flex-shrink:0;}
+.booking-info{flex:1;min-width:200px;}
+.booking-route{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:1px;}
+.booking-route .arrow{color:var(--accent);}
+.booking-meta{font-size:.78rem;color:var(--muted);margin:.2rem 0;}
+.booking-id{font-size:.72rem;color:var(--accent3);font-family:'DM Sans',sans-serif;font-weight:600;}
+.booking-status{padding:.35rem .9rem;border-radius:20px;font-size:.75rem;font-weight:700;text-transform:uppercase;}
+.status-confirmed{background:rgba(0,212,170,.15);color:var(--accent3);border:1px solid rgba(0,212,170,.3);}
+.status-upcoming{background:rgba(255,215,0,.15);color:var(--accent2);border:1px solid rgba(255,215,0,.3);}
+.status-completed{background:rgba(255,255,255,.08);color:var(--muted);border:1px solid var(--border);}
+.booking-price{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--accent2);text-align:right;}
+.booking-price small{font-family:'DM Sans',sans-serif;font-size:.7rem;color:var(--muted);display:block;font-weight:400;}
+
+/* loyalty */
+.loyalty-section{background:linear-gradient(135deg,rgba(155,89,182,.1),rgba(255,215,0,.05));border:1px solid rgba(155,89,182,.3);border-radius:20px;padding:1.5rem;margin-bottom:2rem;}
+.loyalty-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+.loyalty-icon{font-size:2rem;}
+.loyalty-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;}
+.loyalty-sub{font-size:.8rem;color:var(--muted);}
+.loyalty-series{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem;}
+.loyalty-series-item{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:14px;padding:1rem;}
+.ls-name{font-size:.85rem;font-weight:600;margin-bottom:.5rem;}
+.ls-dots{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.4rem;}
+.ls-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;}
+.ls-dot.done{background:var(--accent3);border-color:var(--accent3);color:#000;}
+.ls-dot.current{background:rgba(255,107,53,.2);border-color:var(--accent);}
+.ls-dot.free{background:var(--accent2);border-color:var(--accent2);color:#000;animation:pulseFree 2s infinite;}
+.ls-progress{font-size:.72rem;color:var(--muted);}
+.ls-progress strong{color:var(--accent3);}
+
+/* side panels (cart / favs) */
+.side-panel{position:fixed;top:0;right:0;width:380px;max-width:100vw;height:100vh;background:var(--surface);border-left:1px solid var(--border);z-index:500;transform:translateX(105%);transition:transform .35s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column;}
+.side-panel.open{transform:translateX(0);}
+.panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:499;opacity:0;pointer-events:none;transition:opacity .3s;}
+.panel-overlay.show{opacity:1;pointer-events:all;}
+.panel-header{padding:1.4rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.panel-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;}
+.panel-close{background:var(--card);border:1px solid var(--border);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--text);font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.panel-close:hover{border-color:var(--accent);color:var(--accent);}
+.panel-body{flex:1;overflow-y:auto;padding:1.2rem 1.5rem;}
+.panel-empty{text-align:center;padding:3rem 1rem;color:var(--muted);}
+.panel-empty .e-icon{font-size:3rem;margin-bottom:1rem;opacity:.5;}
+.panel-empty p{font-size:.9rem;line-height:1.6;}
+.panel-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);flex-shrink:0;}
+.panel-total{display:flex;justify-content:space-between;font-weight:700;margin-bottom:.8rem;font-size:1rem;}
+.panel-total span:last-child{color:var(--accent2);}
+
+.view-all-favs{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;background:linear-gradient(135deg,rgba(231,76,60,.15),rgba(155,89,182,.1));border:1px solid rgba(231,76,60,.35);border-radius:12px;color:#e74c3c;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.84rem;padding:.75rem;cursor:pointer;text-decoration:none;transition:all .22s;margin-bottom:.9rem;}
+.view-all-favs:hover{background:linear-gradient(135deg,rgba(231,76,60,.28),rgba(155,89,182,.18));border-color:#e74c3c;transform:translateY(-1px);box-shadow:0 6px 18px rgba(231,76,60,.2);}
+
+.cart-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem;margin-bottom:.8rem;position:relative;}
+.cart-item-route{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:1px;margin-bottom:.25rem;}
+.cart-item-route .arrow{color:var(--accent);}
+.cart-item-meta{font-size:.78rem;color:var(--muted);margin-bottom:.45rem;}
+.cart-item-price{color:var(--accent2);font-weight:700;font-size:.98rem;}
+.cart-item-remove{position:absolute;top:.7rem;right:.7rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;transition:color .2s;}
+.cart-item-remove:hover{color:#e74c3c;}
+.cart-book-btn{margin-top:.7rem;width:100%;background:linear-gradient(135deg,var(--accent),#e85520);border:none;border-radius:10px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.85rem;padding:.6rem;cursor:pointer;}
+
+.fav-item{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:.8rem;display:flex;align-items:stretch;}
+.fav-item-img{width:72px;flex-shrink:0;overflow:hidden;position:relative;}
+.fi-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;}
+.fav-item-info{flex:1;padding:.75rem .6rem;}
+.fav-item-route{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:1px;}
+.fav-item-route .arrow{color:var(--accent);}
+.fav-item-sub{font-size:.73rem;color:var(--muted);margin:.1rem 0;}
+.fav-item-price{color:var(--accent2);font-size:.85rem;font-weight:600;}
+.fav-item-actions{display:flex;flex-direction:column;gap:.4rem;padding:.75rem .8rem .75rem 0;justify-content:center;}
+.fav-book-btn{background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:.73rem;font-weight:600;padding:.4rem .7rem;cursor:pointer;}
+.fav-remove-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.73rem;padding:.4rem .7rem;cursor:pointer;}
+.fav-remove-btn:hover{border-color:#e74c3c;color:#e74c3c;}
+
+/* booking modal */
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.active{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:93vh;overflow-y:auto;transform:translateY(100%);transition:transform .4s cubic-bezier(.32,.72,0,1);padding:2rem;}
+.modal-overlay.active .modal{transform:translateY(0);}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 1.5rem;}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;margin-bottom:.25rem;}
+.modal-subtitle{color:var(--muted);font-size:.85rem;margin-bottom:1.5rem;}
+.form-section{margin-bottom:1.4rem;}
+.form-section-title{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--accent);font-weight:600;margin-bottom:.75rem;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.form-group{display:flex;flex-direction:column;gap:.35rem;}
+.form-group label{font-size:.8rem;color:var(--muted);font-weight:500;}
+.form-group input,.form-group select{background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.65rem .85rem;outline:none;transition:border-color .2s;width:100%;}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);}
+.form-group select option{background:var(--card);}
+.student-toggle{display:flex;align-items:center;gap:.7rem;background:rgba(155,89,182,.08);border:1px solid rgba(155,89,182,.3);border-radius:12px;padding:.75rem 1rem;margin-bottom:.9rem;cursor:pointer;}
+.student-toggle input[type="checkbox"]{width:18px;height:18px;accent-color:var(--purple);}
+.student-toggle-label{font-size:.85rem;font-weight:600;}
+.student-toggle .disc-tag{background:var(--purple);color:#fff;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:10px;margin-left:.5rem;}
+.counter-row{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.65rem .85rem;margin-bottom:.7rem;}
+.counter-label{font-size:.86rem;}
+.counter-label small{display:block;color:var(--muted);font-size:.73rem;}
+.counter-controls{display:flex;align-items:center;gap:.65rem;}
+.counter-controls button{width:28px;height:28px;background:var(--border);border:none;border-radius:50%;color:var(--text);font-size:1rem;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.counter-controls button:hover{background:var(--accent);}
+.counter-val{font-weight:700;font-size:.95rem;min-width:22px;text-align:center;}
+.addon-item{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.7rem .85rem;margin-bottom:.55rem;cursor:pointer;transition:border-color .2s;}
+.addon-item.selected{border-color:var(--accent3);background:rgba(0,212,170,.06);}
+.addon-info{display:flex;align-items:center;gap:.65rem;}
+.addon-icon{font-size:1.25rem;}
+.addon-name{font-size:.86rem;font-weight:500;}
+.addon-desc{font-size:.73rem;color:var(--muted);}
+.addon-price{font-weight:700;color:var(--accent2);font-size:.88rem;}
+.addon-check{width:19px;height:19px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.68rem;transition:all .2s;}
+.addon-item.selected .addon-check{background:var(--accent3);border-color:var(--accent3);color:#000;}
+.order-summary{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:14px;padding:1.05rem 1.1rem;margin-bottom:1.4rem;}
+.summary-row{display:flex;justify-content:space-between;font-size:.86rem;padding:.28rem 0;color:var(--muted);}
+.summary-row .val{color:var(--text);font-weight:500;}
+.summary-row.grand{border-top:1px dashed var(--border);margin-top:.45rem;padding-top:.65rem;font-size:.98rem;font-weight:700;color:var(--text);}
+.summary-row.grand .val{color:var(--accent2);font-size:1.15rem;}
+.summary-row.discount{color:var(--accent3);}
+.summary-row.discount .val{color:var(--accent3);}
+.payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.9rem;}
+.pay-method{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.75rem;text-align:center;cursor:pointer;transition:all .2s;}
+.pay-method.active{border-color:var(--accent);background:rgba(255,107,53,.08);}
+.pay-method .pay-icon{font-size:1.5rem;margin-bottom:.25rem;}
+.pay-method .pay-name{font-size:.78rem;font-weight:600;}
+.upi-row{display:none;margin-bottom:.8rem;gap:.5rem;}
+.upi-row.show{display:flex;}
+.upi-row input{flex:1;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.65rem .85rem;outline:none;}
+.upi-row button{background:var(--accent3);border:none;border-radius:10px;color:#000;font-weight:700;font-size:.83rem;padding:0 1rem;cursor:pointer;}
+.card-row{display:none;margin-bottom:.8rem;}
+.pay-now-btn{width:100%;background:linear-gradient(135deg,var(--accent),#e85520);border:none;border-radius:14px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.02rem;padding:.95rem;cursor:pointer;transition:all .2s;}
+.pay-now-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,107,53,.4);}
+.pay-now-btn .btn-sub{font-size:.73rem;font-weight:400;opacity:.8;display:block;}
+hr.div{border:none;border-top:1px dashed var(--border);margin:1.1rem 0;}
+.success-screen{display:none;text-align:center;padding:2rem 0;}
+.success-screen.show{display:block;}
+.success-icon{width:78px;height:78px;background:linear-gradient(135deg,var(--accent3),#00b894);border-radius:50%;margin:0 auto 1.3rem;display:flex;align-items:center;justify-content:center;font-size:2rem;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes popIn{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+.success-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:.4rem;}
+.success-sub{color:var(--muted);font-size:.87rem;margin-bottom:1rem;}
+.email-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.3);color:var(--accent3);border-radius:30px;padding:.4rem 1rem;font-size:.82rem;font-weight:600;margin-bottom:1.2rem;}
+.booking-id-display{background:var(--card);border:1px dashed var(--accent);border-radius:12px;padding:.95rem;font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:3px;color:var(--accent2);margin-bottom:1.2rem;}
+.booking-id-display small{display:block;font-family:'DM Sans',sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:1px;margin-bottom:.25rem;}
+.close-btn{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.93rem;padding:.85rem;cursor:pointer;transition:all .2s;}
+.close-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* toast */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--accent3);border-radius:14px;padding:.9rem 1.4rem;z-index:3000;display:flex;align-items:center;gap:.8rem;min-width:300px;max-width:90vw;transition:transform .4s cubic-bezier(.32,.72,0,1),opacity .4s;opacity:0;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.toast-icon{font-size:1.5rem;}
+.toast-text strong{display:block;font-size:.88rem;margin-bottom:.1rem;}
+.toast-text span{font-size:.75rem;color:var(--muted);}
+
+/* updates */
+.updates-section{max-width:1200px;margin:0 auto 1rem;padding:0 2rem;}
+.update-card{background:linear-gradient(135deg,rgba(0,212,170,.08),rgba(0,184,148,.05));border:1px solid rgba(0,212,170,.25);border-radius:14px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:.6rem;}
+.update-dot{width:8px;height:8px;border-radius:50%;background:var(--accent3);flex-shrink:0;animation:pulseFree 2s infinite;}
+.update-text{font-size:.83rem;}
+.update-text strong{color:var(--accent3);}
+.update-time{font-size:.72rem;color:var(--muted);margin-left:auto;white-space:nowrap;}
+
+/* misc */
+.no-results{grid-column:1/-1;text-align:center;padding:4rem 2rem;color:var(--muted);}
+.no-results .nr-icon{font-size:3rem;margin-bottom:1rem;}
+
+/* ── GIRLS SAFETY MODAL ── */
+.safety-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease;}
+.safety-modal-overlay.active{opacity:1;pointer-events:all;}
+.safety-modal-box{width:min(540px,92vw);max-height:82vh;background:linear-gradient(145deg,#0F0F1C,#15151F);border:1px solid rgba(255,107,157,.3);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 60px rgba(255,80,120,.08);transform:translateY(30px) scale(.97);transition:transform .35s cubic-bezier(.34,1.56,.64,1);}
+.safety-modal-overlay.active .safety-modal-box{transform:translateY(0) scale(1);}
+.safety-modal-header{padding:22px 24px 18px;background:linear-gradient(135deg,rgba(255,80,120,.18),rgba(255,107,0,.08));border-bottom:1px solid rgba(255,107,157,.2);display:flex;align-items:center;gap:14px;flex-shrink:0;}
+.safety-modal-header-icon{width:46px;height:46px;background:linear-gradient(135deg,rgba(255,80,120,.25),rgba(255,107,0,.1));border:1px solid rgba(255,107,157,.4);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.safety-modal-title{font-family:'Cinzel Decorative',serif;font-size:1rem;color:#ff9ec4;}
+.safety-modal-subtitle{font-size:.62rem;color:var(--s-muted);margin-top:3px;letter-spacing:.08em;}
+.safety-modal-close{margin-left:auto;width:32px;height:32px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;cursor:pointer;color:var(--s-muted);display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:all .2s;}
+.safety-modal-close:hover{background:rgba(255,80,120,.2);color:#ff9ec4;border-color:rgba(255,107,157,.4);}
+.safety-modal-body{overflow-y:auto;padding:20px 24px 28px;}
+.tip-category{margin-bottom:22px;}
+.tip-cat-title{font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--saffron);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.tip-cat-title::after{content:'';flex:1;height:1px;background:var(--s-border);}
+.tip-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-left:3px solid;border-radius:10px;padding:12px 14px;margin-bottom:8px;transition:background .2s;}
+.tip-card:hover{background:rgba(255,107,157,.06);}
+.tip-card.pink{border-left-color:#ff6b9d;}
+.tip-card.amber{border-left-color:var(--saffron);}
+.tip-card.teal{border-left-color:#4ecdc4;}
+.tip-card.gold{border-left-color:var(--gold);}
+.tip-title{font-size:.7rem;font-weight:700;letter-spacing:.05em;color:#fff;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.tip-title i{font-size:.75rem;opacity:.8;}
+.tip-desc{font-size:.65rem;color:rgba(255,255,255,.55);line-height:1.65;}
+.emergency-strip{background:linear-gradient(135deg,rgba(255,80,120,.15),rgba(255,107,0,.1));border:1px solid rgba(255,107,157,.25);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;}
+.em-num{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,107,157,.2);border-radius:8px;padding:7px 12px;cursor:pointer;transition:all .2s;}
+.em-num:hover{background:rgba(255,80,120,.2);border-color:rgba(255,107,157,.5);}
+.em-num i{color:#ff6b9d;font-size:.7rem;}
+.em-num span{font-size:.65rem;font-weight:700;color:#fff;}
+.em-num small{font-size:.55rem;color:var(--s-muted);display:block;}
+
+/* responsive */
+@media(max-width:640px){
+  .trips-grid{grid-template-columns:1fr;padding:0 1rem 2rem;}
+  .form-grid{grid-template-columns:1fr;}
+  .payment-methods{grid-template-columns:1fr 1fr;}
+  header{padding:0 1rem;}
+  .hero{padding:2.5rem 1rem 2rem;}
+  .side-panel{width:100vw;}
+  .header-actions{gap:.4rem;}
+  .hdr-btn .btn-label{display:none;}
+  .summer-hero{grid-template-columns:1fr;}
+  .loyalty-series{grid-template-columns:1fr 1fr;}
+  .main-nav{overflow-x:auto;}
+  .nav-tab{font-size:.75rem;padding:.75rem 1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     SIDEBAR OVERLAY (doc1)
+════════════════════════════════════════ -->
+<div class="sidebar-overlay-main" id="sidebarOverlayMain" onclick="closeSidebar()"></div>
+
+<!-- ════════════════════════════════════════
+     FULL SIDEBAR (doc1)
+════════════════════════════════════════ -->
+<aside id="sidebar">
+  <div class="search-wrap">
+    <input type="text" id="mainSearch" placeholder="🔍  Search state / UT...">
+  </div>
+
+  <div class="sidebar-scroll">
+
+    <!-- MY ACCOUNT -->
+    <p class="section-label">My Account</p>
+
+    <a href="bookings.html" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-calendar-check"></i></div>
+      <span class="ni-name">Bookings</span>
+    </a>
+    <a href="favs.html" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-heart"></i></div>
+      <span class="ni-name">My Favourites</span>
+    </a>
+    <a href="my-bookings.html" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-ticket"></i></div>
+      <span class="ni-name">My Bookings</span>
+    </a>
+    <a href="cart.html" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+      <span class="ni-name">My Cart</span>
+    </a>
+
+    <div class="side-divider"></div>
+
+    <!-- SAFETY -->
+    <p class="section-label">Safety</p>
+    <div class="nav-item safety" onclick="openSafetyModal()">
+      <div class="nav-icon"><i class="fa-solid fa-shield-heart"></i></div>
+      <span class="ni-name">Girls Safety</span>
+    </div>
+
+    <div class="side-divider"></div>
+
+    <!-- EXPLORE INDIA -->
+    <p class="section-label">Explore India</p>
+
+    <div class="dd-section open" id="dd-states">
+      <button class="dd-btn saffron" onclick="toggleDD('dd-states')">
+        <span>
+          <i class="fa-solid fa-map" style="margin-right:8px;opacity:.8;"></i>
+          States
+          <span class="count-badge" id="states-count">28</span>
+        </span>
+        <i class="fa-solid fa-chevron-down arrow"></i>
+      </button>
+      <ul class="dd-list" id="states-list"></ul>
+    </div>
+
+    <div class="dd-section" id="dd-uts">
+      <button class="dd-btn slate" onclick="toggleDD('dd-uts')">
+        <span>
+          <i class="fa-solid fa-landmark" style="margin-right:8px;opacity:.8;"></i>
+          Union Territories
+          <span class="count-badge" id="uts-count">8</span>
+        </span>
+        <i class="fa-solid fa-chevron-down arrow"></i>
+      </button>
+      <ul class="dd-list" id="uts-list"></ul>
+    </div>
+
+    <div class="side-divider"></div>
+
+    <!-- TRAVEL SUITE -->
+    <p class="section-label">Travel Suite</p>
+    <a href="food.html" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-utensils"></i></div>
+      <span class="ni-name">Food Recommendations</span>
+    </a>
+    <a href="vlogs.html" class="nav-item">
+      <div class="nav-icon"><i class="fa-solid fa-play"></i></div>
+      <span class="ni-name">Vlog Links</span>
+    </a>
+
+  </div><!-- /sidebar-scroll -->
+</aside>
+
+<!-- ════════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header>
+  <div class="header-left">
+    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </button>
+    <div>
+      <div class="logo">SANCHARI</div>
+      <div class="header-tagline">India's Budget Travel Planner</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="hdr-btn" onclick="openPanel('fav')">❤️ <span class="btn-label">Saved</span> <span class="fav-count" id="favCount">0</span></button>
+    <button class="hdr-btn cart-main" onclick="openPanel('cart')">🧳 <span class="btn-label">Cart</span> <span class="hdr-count" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════
+     MAIN NAV TABS
+════════════════════════════════════════ -->
+<nav class="main-nav">
+  <div class="nav-tab active" onclick="showPage('trips',this)">🗺 All Trips</div>
+  <div class="nav-tab" onclick="showPage('jyothirlinga',this)">🛕 12 Jyothirlingas</div>
+  <div class="nav-tab" onclick="showPage('shaktipeeth',this)">🌸 18 Shakti Peethas</div>
+  <div class="nav-tab" onclick="showPage('panchabhutha',this)">🌊 Pancha Bhutha Lingas</div>
+  <div class="nav-tab" onclick="showPage('fests',this)">🎊 Festivals & Events</div>
+  <div class="nav-tab" onclick="showPage('summer',this)">☀ Summer Vacation</div>
+  <div class="nav-tab" onclick="showPage('bookings',this)">📋 My Bookings</div>
+</nav>
+
+<!-- TRIPS PAGE -->
+<div class="page-section active" id="page-trips">
+  <div class="updates-section" style="padding-top:1.5rem;">
+    <div class="update-card"><div class="update-dot"></div><div class="update-text"><strong>New:</strong> Andhra Pradesh → Arunachalam (HYD) trip added — ₹4,800/person including train + stay</div><div class="update-time">Just now</div></div>
+    <div class="update-card"><div class="update-dot"></div><div class="update-text"><strong>Flash Deal:</strong> Goa weekend trips — Extra 10% off until midnight! Use code <strong>SANCHARI10</strong></div><div class="update-time">2 hrs ago</div></div>
+    <div class="update-card"><div class="update-dot"></div><div class="update-text"><strong>Summer Packages 2025</strong> now available — Manali, Shimla, Ooty, Munnar & more from ₹1,999</div><div class="update-time">Today</div></div>
+  </div>
+  <div class="student-banner" style="padding:0 2rem;"><div class="student-banner" style="max-width:100%;margin:0;">
+    <div class="student-banner-left"><div class="student-icon">🎓</div><div class="student-info"><h3>Student Discount — Save 15% on Every Trip!</h3><p>Valid Student ID? Get exclusive pricing on all packages.</p></div></div>
+    <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;"><div class="student-badge">🎓 15% OFF</div><button class="student-verify-btn" onclick="toggleStudentMode()">Activate Student Mode</button></div>
+  </div></div>
+  <section class="hero" style="padding-top:2rem;">
+    <div class="hero-label">✈ Plan. Book. Travel.</div>
+    <h1>Your Perfect Trip,<br><span>Any Budget.</span></h1>
+    <p>Handcrafted packages with hotels, food & transport — all sorted.</p>
+    <div class="search-bar"><span>📍</span><input type="text" placeholder="Search destination..." id="searchInput" oninput="filterTrips()"><button onclick="filterTrips()">Search</button></div>
+  </section>
+  <div class="budget-filter-row" style="max-width:1200px;margin:1rem auto 0;">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.5rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;"><div class="budget-filter-label">💰 Max Budget per Person</div><div class="budget-val" id="budgetDisplay">₹10,000</div></div>
+      <input type="range" class="budget-slider" id="budgetSlider" min="500" max="10000" value="10000" step="100" oninput="onBudgetChange(this)">
+      <div class="budget-quick" style="margin-top:.8rem;">
+        <button class="bq-btn" onclick="setBudget(1000)">Under ₹1K</button>
+        <button class="bq-btn" onclick="setBudget(2000)">Under ₹2K</button>
+        <button class="bq-btn" onclick="setBudget(3500)">Under ₹3.5K</button>
+        <button class="bq-btn" onclick="setBudget(5000)">Under ₹5K</button>
+        <button class="bq-btn active" onclick="setBudget(10000)">All</button>
+      </div>
+    </div>
+  </div>
+  <div class="filters">
+    <div class="filter-tab active" onclick="setFilter(this,'all')">🗺 All Trips</div>
+    <div class="filter-tab" onclick="setFilter(this,'budget')">💰 Under ₹2000</div>
+    <div class="filter-tab" onclick="setFilter(this,'weekend')">🌙 Weekend</div>
+    <div class="filter-tab" onclick="setFilter(this,'adventure')">🏔 Adventure</div>
+    <div class="filter-tab" onclick="setFilter(this,'spiritual')">🙏 Spiritual</div>
+    <div class="filter-tab" onclick="setFilter(this,'beach')">🏖 Beach</div>
+    <div class="filter-tab" onclick="setFilter(this,'hill')">⛰ Hill Stations</div>
+    <div class="filter-tab" onclick="setFilter(this,'heritage')">🏛 Heritage</div>
+  </div>
+  <div class="section-title">Popular <span>Budget Trips</span> <span class="section-subtitle" id="studentModeLabel"></span></div>
+  <div class="trips-grid" id="tripsGrid"></div>
+</div>
+
+<!-- JYOTHIRLINGAS PAGE -->
+<div class="page-section" id="page-jyothirlinga">
+  <div class="hero" style="padding-bottom:1.5rem;"><div class="hero-label">🛕 Sacred Series</div><h1>12 <span>Jyothirlingas</span> Yatra</h1><p>Complete all 12 — get the 12th <strong style="color:var(--accent3)">absolutely FREE!</strong></p></div>
+  <div class="deals-strip"><div class="deal-chip"><span class="d-icon">🎁</span><span>Complete <strong>11 Yatras</strong> → 12th is <strong>FREE</strong></span></div></div>
+  <div class="loyalty-section" style="max-width:1200px;margin:1rem 2rem 1.5rem;padding:1.5rem;">
+    <div class="loyalty-header"><div class="loyalty-icon">🏆</div><div><div class="loyalty-title">Your Jyothirlinga Progress</div><div class="loyalty-sub">Complete your sacred pilgrimage — 12th is on us!</div></div></div>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem;" id="jyothiProgressDots"></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem;" id="jyothiProgressLabel">0 of 12 completed — Start your journey!</div>
+  </div>
+  <div class="trips-grid" id="jyothirlingaGrid"></div>
+</div>
+
+<!-- SHAKTI PEETHAS PAGE -->
+<div class="page-section" id="page-shaktipeeth">
+  <div class="hero" style="padding-bottom:1.5rem;"><div class="hero-label">🌸 Divine Feminine</div><h1>18 <span>Ashta Dasha</span> Shakti Peethas</h1><p>Complete 17 — get the 18th <strong style="color:var(--accent3)">FREE!</strong></p></div>
+  <div class="loyalty-section" style="max-width:1200px;margin:1rem 2rem 1.5rem;padding:1.5rem;">
+    <div class="loyalty-header"><div class="loyalty-icon">🌸</div><div><div class="loyalty-title">Your Shakti Peetha Progress</div><div class="loyalty-sub">Complete 17 — 18th free!</div></div></div>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem;" id="shaktiProgressDots"></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem;" id="shaktiProgressLabel">0 of 18 completed</div>
+  </div>
+  <div class="trips-grid" id="shaktipeethGrid"></div>
+</div>
+
+<!-- PANCHA BHUTHA PAGE -->
+<div class="page-section" id="page-panchabhutha">
+  <div class="hero" style="padding-bottom:1.5rem;"><div class="hero-label">🌊 Five Elements</div><h1>Pancha <span>Bhutha Linga</span> Yatra</h1><p>Complete 4 — get the 5th <strong style="color:var(--accent3)">FREE!</strong></p></div>
+  <div class="loyalty-section" style="max-width:1200px;margin:1rem 2rem 1.5rem;padding:1.5rem;">
+    <div class="loyalty-header"><div class="loyalty-icon">🌊</div><div><div class="loyalty-title">Your Pancha Bhutha Progress</div><div class="loyalty-sub">Complete 4 — 5th trip on us!</div></div></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem;" id="panchaProgressDots"></div>
+    <div style="font-size:.8rem;color:var(--muted);margin-top:.3rem;" id="panchaProgressLabel">0 of 5 completed</div>
+  </div>
+  <div class="trips-grid" id="panchaBhuthaGrid"></div>
+</div>
+
+<!-- FESTIVALS PAGE -->
+<div class="page-section" id="page-fests">
+  <div class="hero" style="padding-bottom:1.5rem;"><div class="hero-label">🎊 Festival Travel</div><h1>India's Greatest <span>Festivals</span></h1><p>Book early, spots fill fast!</p></div>
+  <div class="section-title">Upcoming <span>Festivals & Events 2025</span></div>
+  <div class="trips-grid" id="festsGrid"></div>
+</div>
+
+<!-- SUMMER PAGE -->
+<div class="page-section" id="page-summer">
+  <div class="hero" style="padding-bottom:1.5rem;"><div class="hero-label">☀ Summer 2025</div><h1>Beat the Heat,<br><span>Not the Budget.</span></h1><p>Curated summer escapes from ₹1,999</p></div>
+  <div class="summer-hero" style="margin:0 2rem 1rem;">
+    <div><h2>☀ Summer Vacation <span style="color:var(--accent)">Special 2025</span></h2><p style="margin-bottom:1rem;">Kids under 5 travel FREE. Book 30 days early for extra 10% off!</p>
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;"><span style="background:rgba(255,107,53,.15);border:1px solid rgba(255,107,53,.3);color:var(--accent);border-radius:20px;padding:.35rem .9rem;font-size:.78rem;font-weight:600;">Kids Under 5 FREE</span><span style="background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.3);color:var(--accent3);border-radius:20px;padding:.35rem .9rem;font-size:.78rem;font-weight:600;">Early Bird 10% OFF</span></div></div>
+    <div class="summer-icon">🌄</div>
+  </div>
+  <div class="trips-grid" id="summerGrid"></div>
+</div>
+
+<!-- MY BOOKINGS PAGE -->
+<div class="page-section" id="page-bookings">
+  <div class="bookings-page">
+    <div class="section-title" style="padding:1.5rem 0 1rem;">My <span>Bookings</span></div>
+    <div class="booking-stats">
+      <div class="stat-card"><div class="stat-num" id="totalBookings">3</div><div class="stat-label">Total Bookings</div></div>
+      <div class="stat-card"><div class="stat-num" id="totalSpent">₹8,750</div><div class="stat-label">Total Spent</div></div>
+      <div class="stat-card"><div class="stat-num" id="savedAmount">₹1,312</div><div class="stat-label">Total Saved</div></div>
+      <div class="stat-card"><div class="stat-num" id="loyaltyPoints">875</div><div class="stat-label">Loyalty Points</div></div>
+    </div>
+    <div class="loyalty-section">
+      <div class="loyalty-header"><div class="loyalty-icon">🏆</div><div><div class="loyalty-title">Your Sacred Pilgrimage Progress</div><div class="loyalty-sub">Track your spiritual journeys!</div></div></div>
+      <div class="loyalty-series">
+        <div class="loyalty-series-item"><div class="ls-name">🛕 12 Jyothirlingas</div><div class="ls-dots" id="dashJyotiDots"></div><div class="ls-progress"><strong id="dashJyotiCount">0</strong>/12 — 11 visit chesthe 12th FREE!</div></div>
+        <div class="loyalty-series-item"><div class="ls-name">🌸 18 Shakti Peethas</div><div class="ls-dots" id="dashShaktiDots"></div><div class="ls-progress"><strong id="dashShaktiCount">0</strong>/18 — 17 visit chesthe 18th FREE!</div></div>
+        <div class="loyalty-series-item"><div class="ls-name">🌊 Pancha Bhutha Lingas</div><div class="ls-dots" id="dashPanchaDots"></div><div class="ls-progress"><strong id="dashPanchaCount">0</strong>/5 — 4 visit chesthe 5th FREE!</div></div>
+      </div>
+    </div>
+    <div class="section-title" style="padding:0 0 1rem;">Recent <span>Trips</span></div>
+    <div class="booking-list" id="bookingList"></div>
+  </div>
+</div>
+
+<!-- Panel overlay -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+<!-- CART PANEL -->
+<div class="side-panel" id="cartPanel">
+  <div class="panel-header"><div class="panel-title">🧳 My Cart</div><button class="panel-close" onclick="closePanel()">✕</button></div>
+  <div class="panel-body" id="cartBody"></div>
+  <div class="panel-footer" id="cartFooter" style="display:none"><div class="panel-total"><span>Cart Total</span><span id="cartTotal">₹0</span></div></div>
+</div>
+
+<!-- FAVORITES PANEL -->
+<div class="side-panel" id="favPanel">
+  <div class="panel-header"><div class="panel-title">❤️ Saved Trips</div><button class="panel-close" onclick="closePanel()">✕</button></div>
+  <div class="panel-body" id="favBody"></div>
+  <div class="panel-footer" id="favPanelFooter" style="display:none;">
+    <a href="favs.html" class="view-all-favs" onclick="closePanel()">❤️ View All Saved Trips →</a>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="bookingForm">
+      <div class="modal-title" id="modalTitle">Book Your Trip</div>
+      <div class="modal-subtitle" id="modalSubtitle">Fill in details to confirm booking</div>
+      <div class="form-section">
+        <div class="form-section-title">👤 Traveller Details</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name</label><input type="text" id="fname" placeholder="Your full name"></div>
+          <div class="form-group"><label>Phone Number</label><input type="tel" id="phone" placeholder="+91 98765 43210"></div>
+          <div class="form-group"><label>Email Address</label><input type="email" id="email" placeholder="you@email.com"></div>
+          <div class="form-group"><label>Travel Date</label><input type="date" id="travelDate"></div>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="form-section">
+        <div class="form-section-title">🎓 Student Discount</div>
+        <label class="student-toggle">
+          <input type="checkbox" id="studentCheck" onchange="toggleStudentDiscount()">
+          <span class="student-toggle-label">I am a Student (15% discount) <span class="disc-tag">-15%</span></span>
+        </label>
+        <div id="studentIdRow" style="display:none;"><div class="form-group"><label>College / University Name</label><input type="text" id="collegeName" placeholder="Your college name"></div></div>
+      </div>
+      <hr class="div">
+      <div class="form-section">
+        <div class="form-section-title">👥 Travellers</div>
+        <div class="counter-row"><div class="counter-label">Adults <small>Age 12+</small></div><div class="counter-controls"><button onclick="changeCount('adults',-1)">−</button><span class="counter-val" id="adultsVal">1</span><button onclick="changeCount('adults',1)">+</button></div></div>
+        <div class="counter-row"><div class="counter-label">Children <small>Age 5–11</small></div><div class="counter-controls"><button onclick="changeCount('children',-1)">−</button><span class="counter-val" id="childrenVal">0</span><button onclick="changeCount('children',1)">+</button></div></div>
+        <div class="counter-row"><div class="counter-label">Infants <small>Under 5 — FREE!</small></div><div class="counter-controls"><button onclick="changeCount('infants',-1)">−</button><span class="counter-val" id="infantsVal">0</span><button onclick="changeCount('infants',1)">+</button></div></div>
+      </div>
+      <hr class="div">
+      <div class="form-section">
+        <div class="form-section-title">✨ Add-ons (Optional)</div>
+        <div class="addon-item" onclick="toggleAddon(this,500)" data-addon="Travel Insurance"><div class="addon-info"><div class="addon-icon">🛡</div><div><div class="addon-name">Travel Insurance</div><div class="addon-desc">Full trip coverage</div></div></div><div style="display:flex;align-items:center;gap:.6rem"><div class="addon-price">+₹500</div><div class="addon-check">✓</div></div></div>
+        <div class="addon-item" onclick="toggleAddon(this,800)" data-addon="Professional Guide"><div class="addon-info"><div class="addon-icon">🧭</div><div><div class="addon-name">Professional Guide</div><div class="addon-desc">Local expert</div></div></div><div style="display:flex;align-items:center;gap:.6rem"><div class="addon-price">+₹800</div><div class="addon-check">✓</div></div></div>
+        <div class="addon-item" onclick="toggleAddon(this,300)" data-addon="Pickup & Drop"><div class="addon-info"><div class="addon-icon">🚗</div><div><div class="addon-name">Pickup & Drop</div><div class="addon-desc">City to departure</div></div></div><div style="display:flex;align-items:center;gap:.6rem"><div class="addon-price">+₹300</div><div class="addon-check">✓</div></div></div>
+        <div class="addon-item" onclick="toggleAddon(this,400)" data-addon="Photography Package"><div class="addon-info"><div class="addon-icon">📸</div><div><div class="addon-name">Photography Package</div><div class="addon-desc">Professional photos</div></div></div><div style="display:flex;align-items:center;gap:.6rem"><div class="addon-price">+₹400</div><div class="addon-check">✓</div></div></div>
+      </div>
+      <hr class="div">
+      <div class="form-section">
+        <div class="form-section-title">🧾 Order Summary</div>
+        <div class="order-summary">
+          <div class="summary-row"><span>Package</span><span class="val" id="summaryPackage">—</span></div>
+          <div class="summary-row"><span>Travellers</span><span class="val" id="summaryTravellers">1 Adult</span></div>
+          <div class="summary-row"><span>Base Price</span><span class="val" id="summaryBase">₹0</span></div>
+          <div class="summary-row discount" id="studentDiscountRow" style="display:none;"><span>🎓 Student Discount (15%)</span><span class="val" id="summaryStudentDisc">-₹0</span></div>
+          <div class="summary-row"><span>Add-ons</span><span class="val" id="summaryAddons">₹0</span></div>
+          <div class="summary-row"><span>GST (5%)</span><span class="val" id="summaryGST">₹0</span></div>
+          <div class="summary-row grand"><span>Total</span><span class="val" id="summaryTotal">₹0</span></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">💳 Payment Method</div>
+        <div class="payment-methods">
+          <div class="pay-method active" onclick="selectPayment(this,'upi')"><div class="pay-icon">📱</div><div class="pay-name">UPI</div></div>
+          <div class="pay-method" onclick="selectPayment(this,'card')"><div class="pay-icon">💳</div><div class="pay-name">Card</div></div>
+          <div class="pay-method" onclick="selectPayment(this,'netbanking')"><div class="pay-icon">🏦</div><div class="pay-name">Net Banking</div></div>
+          <div class="pay-method" onclick="selectPayment(this,'wallet')"><div class="pay-icon">👛</div><div class="pay-name">Wallet</div></div>
+        </div>
+        <div class="upi-row show" id="upiInput"><input type="text" placeholder="yourname@upi" id="upiId"><button onclick="verifyUPI()">Verify</button></div>
+        <div class="card-row" id="cardInput">
+          <div class="form-grid" style="margin-bottom:.75rem">
+            <div class="form-group" style="grid-column:1/-1"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)"></div>
+            <div class="form-group"><label>Expiry</label><input type="text" placeholder="MM/YY" maxlength="5"></div>
+            <div class="form-group"><label>CVV</label><input type="text" placeholder="123" maxlength="3"></div>
+          </div>
+        </div>
+      </div>
+      <button class="pay-now-btn" onclick="processPayment()">🔒 Pay & Confirm Booking<span class="btn-sub">Secure payment via Razorpay</span></button>
+    </div>
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Booking Confirmed! 🎉</div>
+      <div class="success-sub">Your trip is locked in. Details sent to your email!</div>
+      <div class="email-badge">📧 Confirmation email sent successfully</div>
+      <div class="booking-id-display"><small>Booking ID</small><span id="bookingIdDisplay">SCH-000000</span></div>
+      <div style="background:var(--card);border-radius:12px;padding:1rem;margin-bottom:1.4rem;text-align:left;"><div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:.65rem;">Trip Summary</div><div id="successSummary"></div></div>
+      <button class="close-btn" onclick="closeSuccess()">← Back to Trips</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     GIRLS SAFETY MODAL (doc1)
+════════════════════════════════════════ -->
+<div class="safety-modal-overlay" id="safetyModal">
+  <div class="safety-modal-box">
+    <div class="safety-modal-header">
+      <div class="safety-modal-header-icon">🛡️</div>
+      <div>
+        <div class="safety-modal-title">Girls Safety</div>
+        <div class="safety-modal-subtitle">Travel Precautions &amp; Safety Tips for Women</div>
+      </div>
+      <button class="safety-modal-close" onclick="closeSafetyModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="safety-modal-body">
+      <div class="tip-category">
+        <div class="tip-cat-title">Before You Travel</div>
+        <div class="tip-card pink"><div class="tip-title"><i class="fa-solid fa-share-nodes" style="color:#ff6b9d"></i> Share Your Itinerary</div><div class="tip-desc">Always share your travel plan, hotel name, and route with a trusted family member or friend. Check in with them at every stop.</div></div>
+        <div class="tip-card amber"><div class="tip-title"><i class="fa-solid fa-mobile-screen" style="color:var(--saffron)"></i> Download Safety Apps</div><div class="tip-desc">Keep apps like Himmat Plus (Delhi Police), Nirbhaya (Bystander), or Shakti (women helpline) installed and ready on your phone.</div></div>
+        <div class="tip-card teal"><div class="tip-title"><i class="fa-solid fa-battery-full" style="color:#4ecdc4"></i> Keep Devices Charged</div><div class="tip-desc">Carry a portable power bank. A dead phone in an unfamiliar city can be a serious safety risk. Always have 50%+ battery before stepping out.</div></div>
+        <div class="tip-card gold"><div class="tip-title"><i class="fa-solid fa-copy" style="color:var(--gold)"></i> Keep Copies of Documents</div><div class="tip-desc">Carry photocopies of your Aadhaar, ID, and hotel bookings. Store digital copies on Google Drive or email to yourself.</div></div>
+      </div>
+      <div class="tip-category">
+        <div class="tip-cat-title">While Travelling</div>
+        <div class="tip-card pink"><div class="tip-title"><i class="fa-solid fa-cab" style="color:#ff6b9d"></i> Use Verified Transport Only</div><div class="tip-desc">Book cabs only via official apps like Ola, Uber, or Rapido. Always verify the number plate before boarding. Share ride details with someone you trust.</div></div>
+        <div class="tip-card amber"><div class="tip-title"><i class="fa-solid fa-eye" style="color:var(--saffron)"></i> Stay Alert in Crowds</div><div class="tip-desc">Be aware of your surroundings in crowded places like markets, buses, and trains. Keep your bag in front and valuables close to you.</div></div>
+        <div class="tip-card teal"><div class="tip-title"><i class="fa-solid fa-moon" style="color:#4ecdc4"></i> Avoid Late Night Solo Travel</div><div class="tip-desc">Plan travel to reach your destination before dark. If unavoidable, stick to well-lit, busy roads and use trusted transport only.</div></div>
+        <div class="tip-card gold"><div class="tip-title"><i class="fa-solid fa-person-dress" style="color:var(--gold)"></i> Dress for the Region</div><div class="tip-desc">In conservative areas and religious sites, wearing modest clothing (dupatta, covered shoulders) helps avoid unwanted attention and shows respect.</div></div>
+        <div class="tip-card pink"><div class="tip-title"><i class="fa-solid fa-hotel" style="color:#ff6b9d"></i> Choose Trusted Stays</div><div class="tip-desc">Book hotels with verified reviews. Check if the room door locks properly from inside. Prefer women-friendly hotels or hostels when available.</div></div>
+      </div>
+      <div class="tip-category">
+        <div class="tip-cat-title">If You Feel Unsafe</div>
+        <div class="tip-card amber"><div class="tip-title"><i class="fa-solid fa-bullhorn" style="color:var(--saffron)"></i> Speak Up Loudly</div><div class="tip-desc">If someone makes you uncomfortable, speak loudly and firmly. Don't hesitate to shout for help in public — bystanders in India often respond and assist.</div></div>
+        <div class="tip-card pink"><div class="tip-title"><i class="fa-solid fa-map-pin" style="color:#ff6b9d"></i> Go to Safe Spaces</div><div class="tip-desc">Head to a police station, hospital, mall, or bank — all are considered safe spaces. Most railway stations have Women Helpdesks.</div></div>
+        <div class="tip-card teal"><div class="tip-title"><i class="fa-solid fa-location-crosshairs" style="color:#4ecdc4"></i> Send Live Location</div><div class="tip-desc">Use WhatsApp Live Location or Google Maps Share Location to let someone track you in real-time if you feel threatened.</div></div>
+      </div>
+      <div class="tip-cat-title" style="margin-bottom:12px;">Emergency Helplines</div>
+      <div class="emergency-strip">
+        <div class="em-num"><i class="fa-solid fa-phone"></i><div><span>112</span><small>National Emergency</small></div></div>
+        <div class="em-num"><i class="fa-solid fa-shield-halved"></i><div><span>1091</span><small>Women Helpline</small></div></div>
+        <div class="em-num"><i class="fa-solid fa-car-burst"></i><div><span>100</span><small>Police</small></div></div>
+        <div class="em-num"><i class="fa-solid fa-truck-medical"></i><div><span>108</span><small>Ambulance</small></div></div>
+        <div class="em-num"><i class="fa-solid fa-train"></i><div><span>182</span><small>Railway Helpline</small></div></div>
+        <div class="em-num"><i class="fa-solid fa-house-chimney-crack"></i><div><span>181</span><small>Women in Distress</small></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><div class="toast-icon" id="toastIcon">📧</div><div class="toast-text"><strong id="toastTitle">Done!</strong><span id="toastMsg">Action completed.</span></div></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const statesData=[
+  {name:"Andhra Pradesh",cap:"Amaravati",districts:["Anantapur","Chittoor","East Godavari","Guntur","Krishna","Kurnool","Prakasam","Srikakulam","Visakhapatnam","Vizianagaram","West Godavari","YSR Kadapa"]},
+  {name:"Arunachal Pradesh",cap:"Itanagar",districts:["Anjaw","Changlang","East Kameng","East Siang","Kamle","Kra Daadi","Kurung Kumey","Lohit","Longding","Lower Dibang Valley","Tawang","West Siang"]},
+  {name:"Assam",cap:"Dispur",districts:["Bajali","Baksa","Barpeta","Biswanath","Cachar","Dhemaji","Dhubri","Dibrugarh","Goalpara","Jorhat","Kamrup","Nagaon","Sivasagar","Tinsukia"]},
+  {name:"Bihar",cap:"Patna",districts:["Araria","Aurangabad","Bhagalpur","Darbhanga","Gaya","Muzaffarpur","Nalanda","Patna","Saran","Vaishali","West Champaran"]},
+  {name:"Chhattisgarh",cap:"Raipur",districts:["Balod","Bastar","Bilaspur","Durg","Jashpur","Korba","Raigarh","Raipur","Rajnandgaon","Surguja"]},
+  {name:"Goa",cap:"Panaji",districts:["North Goa","South Goa"]},
+  {name:"Gujarat",cap:"Gandhinagar",districts:["Ahmedabad","Amreli","Anand","Bharuch","Bhavnagar","Gandhinagar","Jamnagar","Junagadh","Kutch","Rajkot","Surat","Vadodara","Valsad"]},
+  {name:"Haryana",cap:"Chandigarh",districts:["Ambala","Faridabad","Gurugram","Hisar","Karnal","Kurukshetra","Panipat","Rohtak","Sirsa","Sonipat","Yamunanagar"]},
+  {name:"Himachal Pradesh",cap:"Shimla",districts:["Bilaspur","Chamba","Hamirpur","Kangra","Kullu","Mandi","Shimla","Solan","Una"]},
+  {name:"Jharkhand",cap:"Ranchi",districts:["Bokaro","Dhanbad","Dumka","East Singhbhum","Hazaribagh","Jamtara","Ranchi","Sahibganj"]},
+  {name:"Karnataka",cap:"Bengaluru",districts:["Bagalkot","Ballari","Belagavi","Bengaluru Rural","Bengaluru Urban","Chikkamagaluru","Dakshina Kannada","Dharwad","Hassan","Mysuru","Tumakuru","Udupi","Uttara Kannada"]},
+  {name:"Kerala",cap:"Thiruvananthapuram",districts:["Alappuzha","Ernakulam","Idukki","Kannur","Kasaragod","Kollam","Kottayam","Kozhikode","Malappuram","Palakkad","Thiruvananthapuram","Thrissur","Wayanad"]},
+  {name:"Madhya Pradesh",cap:"Bhopal",districts:["Bhopal","Gwalior","Indore","Jabalpur","Rewa","Sagar","Ujjain","Vidisha"]},
+  {name:"Maharashtra",cap:"Mumbai",districts:["Ahmednagar","Amravati","Chhatrapati Sambhajinagar","Kolhapur","Mumbai City","Mumbai Suburban","Nagpur","Nashik","Pune","Thane"]},
+  {name:"Manipur",cap:"Imphal",districts:["Bishnupur","Churachandpur","Imphal East","Imphal West","Senapati","Thoubal","Ukhrul"]},
+  {name:"Meghalaya",cap:"Shillong",districts:["East Garo Hills","East Jaintia Hills","East Khasi Hills","North Garo Hills","Ri Bhoi","South Garo Hills","West Garo Hills","West Jaintia Hills","West Khasi Hills"]},
+  {name:"Mizoram",cap:"Aizawl",districts:["Aizawl","Champhai","Kolasib","Lawngtlai","Lunglei","Mamit","Saiha","Serchhip"]},
+  {name:"Nagaland",cap:"Kohima",districts:["Dimapur","Kiphire","Kohima","Mokokchung","Mon","Peren","Phek","Tuensang","Wokha","Zunheboto"]},
+  {name:"Odisha",cap:"Bhubaneswar",districts:["Angul","Balasore","Bhubaneswar","Cuttack","Dhenkanal","Ganjam","Jharsuguda","Kalahandi","Khordha","Puri","Sambalpur","Sundargarh"]},
+  {name:"Punjab",cap:"Chandigarh",districts:["Amritsar","Bathinda","Faridkot","Gurdaspur","Hoshiarpur","Jalandhar","Ludhiana","Patiala","Sangrur"]},
+  {name:"Rajasthan",cap:"Jaipur",districts:["Ajmer","Alwar","Barmer","Bharatpur","Bikaner","Chittorgarh","Jaipur","Jaisalmer","Jodhpur","Kota","Nagaur","Udaipur"]},
+  {name:"Sikkim",cap:"Gangtok",districts:["Gangtok","Gyalshing","Namchi","Pakyong","Soreng","Mangan"]},
+  {name:"Tamil Nadu",cap:"Chennai",districts:["Chennai","Coimbatore","Cuddalore","Erode","Madurai","Nagapattinam","Nilgiris","Salem","Thanjavur","Tiruchirappalli","Tirunelveli","Vellore"]},
+  {name:"Telangana",cap:"Hyderabad",districts:["Adilabad","Hanumakonda","Hyderabad","Jagtial","Karimnagar","Khammam","Mahabubnagar","Medak","Medchal-Malkajgiri","Nalgonda","Nizamabad","Rangareddy","Warangal"]},
+  {name:"Tripura",cap:"Agartala",districts:["Dhalai","Gomati","Khowai","North Tripura","South Tripura","West Tripura"]},
+  {name:"Uttar Pradesh",cap:"Lucknow",districts:["Agra","Aligarh","Ayodhya","Gorakhpur","Jhansi","Kanpur Nagar","Lucknow","Mathura","Meerut","Prayagraj","Varanasi"]},
+  {name:"Uttarakhand",cap:"Dehradun",districts:["Almora","Chamoli","Dehradun","Haridwar","Nainital","Pithoragarh","Tehri Garhwal","Uttarkashi"]},
+  {name:"West Bengal",cap:"Kolkata",districts:["Darjeeling","Howrah","Jalpaiguri","Kolkata","Malda","Murshidabad","Nadia","North 24 Parganas","Purba Medinipur","South 24 Parganas"]}
+];
+const utsData=[
+  {name:"Andaman & Nicobar",cap:"Port Blair",districts:["Nicobar","North and Middle Andaman","South Andaman"]},
+  {name:"Chandigarh",cap:"Chandigarh",districts:["Chandigarh"]},
+  {name:"Dadra & NH and Daman & Diu",cap:"Daman",districts:["Dadra and Nagar Haveli","Daman","Diu"]},
+  {name:"Lakshadweep",cap:"Kavaratti",districts:["Lakshadweep"]},
+  {name:"Delhi",cap:"New Delhi",districts:["Central Delhi","East Delhi","New Delhi","North Delhi","North West Delhi","South Delhi","West Delhi"]},
+  {name:"Puducherry",cap:"Puducherry",districts:["Karaikal","Mahe","Puducherry","Yanam"]},
+  {name:"Jammu & Kashmir",cap:"Srinagar / Jammu",districts:["Anantnag","Baramulla","Budgam","Jammu","Kathua","Kupwara","Pulwama","Rajouri","Srinagar","Udhampur"]},
+  {name:"Ladakh",cap:"Leh",districts:["Kargil","Leh"]}
+];
+
+const trips=[
+  {id:1,from:'Hyderabad',to:'Srisailam',tag:'🔥 Best Seller',tagClass:'badge-hot',duration:'1N / 2D',tags:['🛕 Spiritual','🌿 Nature','🚌 Bus'],stars:'★★★★★',reviews:'2.1k reviews',cats:['budget','weekend','spiritual'],img:'https://images.unsplash.com/photo-1609919979557-c19c85439dd1?w=600&q=75',emoji:'🛕',budget:[{i:'🚌',l:'TSRTC Bus (2-way)',a:480},{i:'🏨',l:'Dormitory Stay (1N)',a:350},{i:'🍛',l:'Meals (Prasadam+)',a:250},{i:'🎟',l:'Temple Darshan',a:120}],price:1200},
+  {id:2,from:'Mumbai',to:'Goa',tag:'🌟 Trending',tagClass:'badge-yellow',duration:'2N / 3D',tags:['🏖 Beach','🍹 Nightlife','🚂 Train'],stars:'★★★★☆',reviews:'4.5k reviews',cats:['weekend','beach'],img:'https://images.unsplash.com/photo-1506953823976-52e1fdc0149a?w=600&q=75',emoji:'🏖',budget:[{i:'🚂',l:'Train tickets (2-way)',a:650},{i:'🏡',l:'Hostel (2N)',a:900},{i:'🍛',l:'Food (3 days)',a:600},{i:'🛵',l:'Scooter rental',a:400}],price:2550},
+  {id:3,from:'Delhi',to:'Rishikesh',tag:'🏔 Adventure',tagClass:'badge-new',duration:'2N / 3D',tags:['🏄 Rafting','🧘 Yoga','🚌 Volvo Bus'],stars:'★★★★★',reviews:'3.2k reviews',cats:['weekend','adventure'],img:'https://images.unsplash.com/photo-1455156218388-5e61b526818b?w=600&q=75',emoji:'🏔',budget:[{i:'🚌',l:'Volvo Bus (2-way)',a:800},{i:'🏕',l:'Camp Stay (2N)',a:1200},{i:'🍛',l:'Food (3 days)',a:700},{i:'🏄',l:'Rafting + Bungee',a:1500}],price:4200},
+  {id:4,from:'Bangalore',to:'Coorg',tag:'☕ Popular',tagClass:'badge-yellow',duration:'1N / 2D',tags:['🌿 Nature','☕ Coffee','🚐 Cab'],stars:'★★★★☆',reviews:'1.8k reviews',cats:['budget','weekend','hill'],img:'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?w=600&q=75',emoji:'🌿',budget:[{i:'🚐',l:'Shared Cab (2-way)',a:600},{i:'🏡',l:'Homestay (1N)',a:800},{i:'🍛',l:'Meals (2 days)',a:500},{i:'🌊',l:'Abbey Falls entry',a:100}],price:2000},
+  {id:5,from:'Chennai',to:'Pondicherry',tag:'🌺 Relaxing',tagClass:'badge-yellow',duration:'1N / 2D',tags:['🏖 Beach','🇫🇷 French Quarter','🚌 Bus'],stars:'★★★★☆',reviews:'2.9k reviews',cats:['budget','weekend','beach'],img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=75',emoji:'🌊',budget:[{i:'🚌',l:'AC Bus (2-way)',a:400},{i:'🏨',l:'Guesthouse (1N)',a:700},{i:'🍛',l:'Meals + Café',a:600},{i:'🚲',l:'Cycle rental',a:150}],price:1850},
+  {id:6,from:'Kolkata',to:'Darjeeling',tag:'☕ Iconic',tagClass:'badge-yellow',duration:'2N / 3D',tags:['🚂 Toy Train','🌄 Hills','☕ Tea'],stars:'★★★★★',reviews:'5.1k reviews',cats:['weekend','adventure','hill'],img:'https://images.unsplash.com/photo-1544644181-1484b3fdfc32?w=600&q=75',emoji:'🚂',budget:[{i:'🚂',l:'Train+Toy Train',a:900},{i:'🏨',l:'Budget Hotel (2N)',a:1400},{i:'🍛',l:'Meals (3 days)',a:800},{i:'🌄',l:'Tiger Hill sunrise',a:200}],price:3300},
+  {id:7,from:'Hyderabad',to:'Hampi',tag:'🏛 Heritage',tagClass:'badge-new',duration:'2N / 3D',tags:['🏛 Ruins','📷 Photography','🚂 Train'],stars:'★★★★★',reviews:'3.8k reviews',cats:['weekend','heritage','adventure'],img:'https://images.unsplash.com/photo-1565073624497-7144969b0f7b?w=600&q=75',emoji:'🏛',budget:[{i:'🚂',l:'Overnight Train (2-way)',a:700},{i:'🏡',l:'Guesthouse (2N)',a:800},{i:'🍛',l:'Meals (3 days)',a:600},{i:'🚲',l:'Cycle & Coracle',a:400}],price:2500},
+  {id:8,from:'Delhi',to:'Jaipur',tag:'🏰 Royal',tagClass:'badge-hot',duration:'1N / 2D',tags:['🏰 Forts','🛍 Shopping','🚌 Bus'],stars:'★★★★☆',reviews:'6.2k reviews',cats:['weekend','heritage'],img:'https://images.unsplash.com/photo-1599661046289-e31897846e41?w=600&q=75',emoji:'🏰',budget:[{i:'🚌',l:'AC Bus (2-way)',a:500},{i:'🏨',l:'Budget Hotel (1N)',a:700},{i:'🍛',l:'Meals + Street food',a:400},{i:'🎟',l:'Forts entry (3)',a:450}],price:2050},
+  {id:9,from:'Mumbai',to:'Lonavala',tag:'🌧 Monsoon Hit',tagClass:'badge-new',duration:'1N / 2D',tags:['🌿 Nature','🌧 Waterfalls','🚂 Train'],stars:'★★★★☆',reviews:'4.1k reviews',cats:['budget','weekend','hill'],img:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=75',emoji:'🏞',budget:[{i:'🚂',l:'Local Train (2-way)',a:200},{i:'🏡',l:'Cottage (1N)',a:1200},{i:'🍛',l:'Meals',a:500},{i:'🌊',l:'Bhushi Dam entry',a:100}],price:2000},
+  {id:10,from:'Bangalore',to:'Ooty',tag:'🌸 Scenic',tagClass:'badge-yellow',duration:'2N / 3D',tags:['🌸 Flowers','🚂 Toy Train','⛰ Hills'],stars:'★★★★★',reviews:'7.3k reviews',cats:['weekend','hill'],img:'https://images.unsplash.com/photo-1599930113854-d6d7fd521f10?w=600&q=75',emoji:'🌸',budget:[{i:'🚌',l:'AC Bus (2-way)',a:750},{i:'🏨',l:'Hotel (2N)',a:1600},{i:'🍛',l:'Meals (3 days)',a:700},{i:'🚂',l:'Nilgiri Toy Train',a:350}],price:3400},
+  {id:11,from:'Hyderabad',to:'Araku Valley',tag:'🌿 Hidden Gem',tagClass:'badge-new',duration:'2N / 3D',tags:['🌿 Tribal','☕ Coffee','🚂 Scenic Train'],stars:'★★★★★',reviews:'2.4k reviews',cats:['budget','weekend','adventure','hill'],img:'https://images.unsplash.com/photo-1536625979259-deec4b98cef2?w=600&q=75',emoji:'🌿',budget:[{i:'🚂',l:'Overnight Train (2-way)',a:600},{i:'🏡',l:'Eco Resort (2N)',a:1000},{i:'🍛',l:'Tribal meals',a:500},{i:'🗺',l:'Valley Tour',a:300}],price:2400},
+  {id:12,from:'Chennai',to:'Madurai',tag:'🛕 Sacred',tagClass:'badge-yellow',duration:'1N / 2D',tags:['🛕 Temples','🍛 Food','🚂 Train'],stars:'★★★★☆',reviews:'3.5k reviews',cats:['budget','weekend','spiritual','heritage'],img:'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=600&q=75',emoji:'🛕',budget:[{i:'🚂',l:'Train (2-way)',a:500},{i:'🏨',l:'Hotel near temple (1N)',a:600},{i:'🍛',l:'Authentic meals',a:400},{i:'🎟',l:'Meenakshi Temple',a:150}],price:1650},
+  {id:13,from:'Pune',to:'Mahabaleshwar',tag:'🍓 Fresh',tagClass:'badge-new',duration:'1N / 2D',tags:['🍓 Strawberries','🌄 Viewpoints','🚐 Cab'],stars:'★★★★☆',reviews:'2.7k reviews',cats:['budget','weekend','hill'],img:'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600&q=75',emoji:'🍓',budget:[{i:'🚐',l:'Shared Cab (2-way)',a:450},{i:'🏡',l:'Cottage (1N)',a:900},{i:'🍛',l:'Meals',a:500},{i:'🎟',l:'Viewpoint entries',a:150}],price:2000},
+  {id:14,from:'Hyderabad',to:'Warangal',tag:'🏛 Day Trip',tagClass:'badge-hot',duration:'0N / 1D',tags:['🏛 Kakatiya','🌿 Nature','🚂 Train'],stars:'★★★★☆',reviews:'1.9k reviews',cats:['budget','heritage'],img:'https://images.unsplash.com/photo-1609919979557-c19c85439dd1?w=600&q=75',emoji:'🏯',budget:[{i:'🚂',l:'Train (2-way)',a:180},{i:'🍛',l:'Meals (day)',a:250},{i:'🎟',l:'Fort + Lake entry',a:100},{i:'🚗',l:'Local auto rides',a:120}],price:650},
+  {id:15,from:'Kolkata',to:'Sundarbans',tag:'🐯 Wildlife',tagClass:'badge-new',duration:'2N / 3D',tags:['🐯 Tiger Reserve','🚤 Boat','🌿 Mangroves'],stars:'★★★★★',reviews:'1.6k reviews',cats:['weekend','adventure'],img:'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=600&q=75',emoji:'🐯',budget:[{i:'🚌',l:'Bus to Godkhali',a:300},{i:'🚤',l:'Boat safari (2D)',a:1800},{i:'🏡',l:'Forest lodge (2N)',a:1200},{i:'🍛',l:'Meals',a:600}],price:3900},
+  {id:16,from:'Hyderabad',to:'Arunachalam',tag:'🛕 Special',tagClass:'badge-spiritual',duration:'3N / 4D',tags:['🛕 Arunachaleswarar','🚂 Long Train','🌄 Girivalam'],stars:'★★★★★',reviews:'980 reviews',cats:['spiritual','heritage'],img:'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=600&q=75',emoji:'🔥',budget:[{i:'🚂',l:'Train HYD→Thiruvannamalai',a:850},{i:'🏨',l:'Dharamshala / Hotel (3N)',a:900},{i:'🍛',l:'Meals (4 days)',a:600},{i:'🕯',l:'Girivalam + Darshan',a:450}],price:2800}
+];
+
+const jyothirlingas=[{id:101,from:'Hyderabad',to:'Srisailam (Mallikarjuna)',num:1,state:'Andhra Pradesh',element:'Mallikarjuna Jyothirlinga',emoji:'🛕',tags:['🚌 Bus','🏞 Nagarjunasagar'],price:1200,duration:'1N/2D'},{id:102,from:'Hyderabad',to:'Somnath',num:2,state:'Gujarat',element:'Somnath Jyothirlinga',emoji:'🌊',tags:['✈ Flight','🏖 Coastal'],price:4500,duration:'2N/3D'},{id:103,from:'Mumbai',to:'Trimbakeshwar',num:3,state:'Maharashtra',element:'Trimbakeshwar Jyothirlinga',emoji:'🌿',tags:['🚌 Bus','🌄 Nashik near'],price:1800,duration:'1N/2D'},{id:104,from:'Hyderabad',to:'Kashi Vishwanath (Varanasi)',num:4,state:'Uttar Pradesh',element:'Kashi Vishwanath',emoji:'🪔',tags:['🚂 Train','🛶 Ganga Ghat'],price:3200,duration:'2N/3D'},{id:105,from:'Delhi',to:'Kedarnath',num:5,state:'Uttarakhand',element:'Kedarnath Jyothirlinga',emoji:'❄️',tags:['🚌 Bus','🚁 Helipad','🏔 Trek'],price:6500,duration:'3N/4D'},{id:106,from:'Hyderabad',to:'Bhimashankar',num:6,state:'Maharashtra',element:'Bhimashankar Jyothirlinga',emoji:'🐘',tags:['🚌 Bus','🌿 Forest'],price:2200,duration:'1N/2D'},{id:107,from:'Mumbai',to:'Grishneshwar (Ellora)',num:7,state:'Maharashtra',element:'Grishneshwar Jyothirlinga',emoji:'🏛',tags:['🚌 Bus','🏛 Ellora Caves'],price:2000,duration:'1N/2D'},{id:108,from:'Hyderabad',to:'Omkareshwar',num:8,state:'Madhya Pradesh',element:'Omkareshwar Jyothirlinga',emoji:'🏝',tags:['🚂 Train','🏝 Island Temple'],price:2800,duration:'2N/3D'},{id:109,from:'Hyderabad',to:'Mahakaleshwar (Ujjain)',num:9,state:'Madhya Pradesh',element:'Mahakaleshwar Jyothirlinga',emoji:'🌙',tags:['🚂 Train','🌅 Bhasmarti'],price:2500,duration:'2N/3D'},{id:110,from:'Delhi',to:'Rameshwaram (Ramanathaswamy)',num:10,state:'Tamil Nadu',element:'Ramanathaswamy Jyothirlinga',emoji:'🌊',tags:['✈ Flight','🌊 Sea Bridge'],price:5500,duration:'3N/4D'},{id:111,from:'Hyderabad',to:'Vaidyanath (Deoghar)',num:11,state:'Jharkhand',element:'Vaidyanath Jyothirlinga',emoji:'🏥',tags:['🚂 Train','⛩ Trikuta Hills'],price:3800,duration:'2N/3D'},{id:112,from:'Hyderabad',to:'Nageshwar (Dwarka)',num:12,state:'Gujarat',element:'Nageshwar Jyothirlinga',emoji:'🐍',tags:['✈ Flight','🏖 Dwarka near'],price:5200,duration:'3N/4D'}];
+const shaktipeethas=[{id:201,from:'Hyderabad',to:'Srisailam (Bhramaramba)',num:1,state:'Andhra Pradesh',element:'Bhramaramba Devi',emoji:'🌸',tags:['🚌 Bus'],price:1200,duration:'1N/2D'},{id:202,from:'Kolkata',to:'Kalighat (Kolkata)',num:2,state:'West Bengal',element:'Kalighat Kali',emoji:'🌺',tags:['Metro'],price:2800,duration:'1N/2D'},{id:203,from:'Delhi',to:'Jwalamukhi (Kangra)',num:3,state:'Himachal Pradesh',element:'Jwalamukhi Devi',emoji:'🔥',tags:['🚌 Bus'],price:3200,duration:'2N/3D'},{id:204,from:'Mumbai',to:'Kolhapur (Mahalakshmi)',num:4,state:'Maharashtra',element:'Mahalakshmi Devi',emoji:'💛',tags:['🚂 Train'],price:2000,duration:'1N/2D'},{id:205,from:'Hyderabad',to:'Vimala (Puri)',num:5,state:'Odisha',element:'Vimala Devi',emoji:'🏖',tags:['🚂 Train'],price:3000,duration:'2N/3D'},{id:206,from:'Delhi',to:'Kamakhya (Guwahati)',num:6,state:'Assam',element:'Kamakhya Devi',emoji:'🌿',tags:['✈ Flight'],price:6000,duration:'3N/4D'},{id:207,from:'Chennai',to:'Kanyakumari (Kumari Amman)',num:7,state:'Tamil Nadu',element:'Kumari Amman',emoji:'🌊',tags:['🚂 Train'],price:2500,duration:'2N/3D'},{id:208,from:'Hyderabad',to:'Shri Shailam (Kali)',num:8,state:'Andhra Pradesh',element:'Kali Shaktipeeth',emoji:'🛕',tags:['🚌 Bus'],price:1200,duration:'1N/2D'},{id:209,from:'Delhi',to:'Vaishno Devi (Katra)',num:9,state:'J&K',element:'Vaishno Devi',emoji:'❄️',tags:['✈ Flight'],price:5500,duration:'2N/3D'},{id:210,from:'Kolkata',to:'Tarapith',num:10,state:'West Bengal',element:'Tarapith Tara Devi',emoji:'🌙',tags:['🚌 Bus'],price:2000,duration:'1N/2D'},{id:211,from:'Delhi',to:'Naina Devi (Bilaspur)',num:11,state:'Himachal Pradesh',element:'Naina Devi',emoji:'👁',tags:['🚌 Bus'],price:2800,duration:'2N/3D'},{id:212,from:'Hyderabad',to:'Alampura (Mahur)',num:12,state:'Maharashtra',element:'Renuka Devi',emoji:'🌺',tags:['🚌 Bus'],price:2200,duration:'2N/3D'},{id:213,from:'Mumbai',to:'Ambika (Girnar)',num:13,state:'Gujarat',element:'Ambika Mata',emoji:'🏔',tags:['🚌 Bus'],price:2500,duration:'2N/3D'},{id:214,from:'Hyderabad',to:'Hingalaj (Virtual Tour)',num:14,state:'Pakistan (Border)',element:'Hinglaj Mata',emoji:'🌄',tags:['🎥 Virtual'],price:500,duration:'0N/1D'},{id:215,from:'Delhi',to:'Chintpurni',num:15,state:'Himachal Pradesh',element:'Chintpurni Devi',emoji:'🌸',tags:['🚌 Bus'],price:2800,duration:'2N/3D'},{id:216,from:'Kolkata',to:'Dakshineswar Kali',num:16,state:'West Bengal',element:'Bhavatarini Kali',emoji:'🌺',tags:['Metro'],price:1800,duration:'1N/2D'},{id:217,from:'Chennai',to:'Kanchi Kamakshi (Kanchipuram)',num:17,state:'Tamil Nadu',element:'Kamakshi Devi',emoji:'🪷',tags:['🚌 Bus'],price:1200,duration:'1N/2D'},{id:218,from:'Hyderabad',to:'Ekaveera (Mahurgad)',num:18,state:'Maharashtra',element:'Ekaveera Devi',emoji:'⚡',tags:['🚂 Train'],price:2000,duration:'1N/2D'}];
+const panchabhutha=[{id:301,from:'Chennai',to:'Ekambareswarar (Kanchipuram)',num:1,element:'🌍 Earth (Prithvi)',emoji:'🌍',state:'Tamil Nadu',tags:['🚌 Bus','🏛 Ancient'],price:1500,duration:'1N/2D'},{id:302,from:'Chennai',to:'Jambukeswarar (Thiruvanaikaval)',num:2,element:'🌊 Water (Appu)',emoji:'🌊',state:'Tamil Nadu',tags:['🚌 Bus'],price:2200,duration:'2N/3D'},{id:303,from:'Bangalore',to:'Arunachaleswarar (Tiruvannamalai)',num:3,element:'🔥 Fire (Agni)',emoji:'🔥',state:'Tamil Nadu',tags:['🚌 Bus','🌄 Girivalam'],price:2000,duration:'1N/2D'},{id:304,from:'Chennai',to:'Kalahastiswara (Srikalahasti)',num:4,element:'💨 Air (Vayu)',emoji:'💨',state:'Andhra Pradesh',tags:['🚌 Bus'],price:1200,duration:'1N/2D'},{id:305,from:'Chennai',to:'Thillai Nataraja (Chidambaram)',num:5,element:'🌌 Space (Akasha)',emoji:'🌌',state:'Tamil Nadu',tags:['🚂 Train','🕺 Nataraja'],price:1800,duration:'1N/2D'}];
+const festivals=[{id:401,name:'Kumbh Mela — Prayagraj',dates:'Jan–Feb 2025',from:'Hyderabad',emoji:'🕉',desc:'Largest human gathering on Earth',tags:['🛕 Spiritual','🌊 Sangam'],price:3500,avail:90,month:'Jan'},{id:402,name:'Holi — Vrindavan & Mathura',dates:'Mar 2025',from:'Delhi',emoji:'🎨',desc:"Most colorful Holi — Krishna's Vrindavan",tags:['🎨 Colors','🎵 Music'],price:2800,avail:75,month:'Mar'},{id:403,name:'Pushkar Camel Fair',dates:'Nov 2025',from:'Delhi',emoji:'🐪',desc:'World-famous camel fair',tags:['🐪 Camels','🌅 Desert'],price:3200,avail:45,month:'Nov'},{id:404,name:'Onam — Kerala Backwaters',dates:'Aug–Sep 2025',from:'Bangalore',emoji:'🚣',desc:'Snake boat races & Sadya feast',tags:['🚣 Boat Race','🍛 Sadya'],price:4200,avail:30,month:'Aug'},{id:405,name:'Durga Puja — Kolkata',dates:'Oct 2025',from:'Hyderabad',emoji:'🌺',desc:'Grand pandal hopping',tags:['🎨 Art','🛕 Puja'],price:3800,avail:20,month:'Oct'},{id:406,name:'Rann Utsav — Kutch',dates:'Nov–Feb 2025',from:'Ahmedabad',emoji:'🏜',desc:'White desert under full moon',tags:['🏜 Desert','🌕 Full Moon'],price:5500,avail:55,month:'Nov'},{id:407,name:'Hemis Festival — Ladakh',dates:'Jun 2025',from:'Delhi',emoji:'🏔',desc:'Tibetan Buddhist masked dance',tags:['🏔 Monastery','❄ Ladakh'],price:9500,avail:40,month:'Jun'},{id:408,name:'Hornbill Festival — Nagaland',dates:'Dec 2025',from:'Kolkata',emoji:'🦜',desc:'10 days of Naga tribal culture',tags:['🦜 Tribal','🌿 Northeast'],price:8500,avail:35,month:'Dec'},{id:409,name:'Sunburn Festival — Goa',dates:'Dec 2025',from:'Mumbai',emoji:'🎵',desc:"Asia's biggest EDM festival",tags:['🎵 EDM','🏖 Beach'],price:6500,avail:60,month:'Dec'},{id:410,name:'Mysuru Dasara',dates:'Oct 2025',from:'Bangalore',emoji:'👑',desc:'Royal elephant procession',tags:['👑 Royal','🐘 Elephants'],price:2200,avail:65,month:'Oct'},{id:411,from:'Hyderabad',name:'Sammakka Saralamma Jatara',dates:'Feb 2026',emoji:'🌿',desc:"World's 2nd largest tribal fair",tags:['🌿 Tribal','🛕 Sacred'],price:1800,avail:70,month:'Feb'},{id:412,name:'Gangasagar Mela — Bengal',dates:'Jan 2025',from:'Kolkata',emoji:'🌊',desc:'Sacred Makar Sankranti dip',tags:['🌊 Sacred','🛕 Pilgrimage'],price:2500,avail:50,month:'Jan'}];
+const summerTrips=[{id:501,from:'Delhi',to:'Manali',tag:'❄ Summer Escape',tagClass:'badge-new',duration:'3N / 4D',tags:['❄ Snow','🏔 Adventure','🚌 Volvo'],stars:'★★★★★',reviews:'12.5k reviews',cats:['summer','hill','adventure'],emoji:'🏔',budget:[{i:'🚌',l:'Volvo Bus (2-way)',a:1200},{i:'🏨',l:'Hotel (3N)',a:2100},{i:'🍛',l:'Meals (4 days)',a:800},{i:'🎿',l:'Snow activities',a:900}],price:5000},{id:502,from:'Bangalore',to:'Munnar',tag:'🍵 Tea Country',tagClass:'badge-yellow',duration:'2N / 3D',tags:['🍵 Tea','🌿 Nature','🌸 Flowers'],stars:'★★★★★',reviews:'8.2k reviews',cats:['summer','hill'],emoji:'🌿',budget:[{i:'🚌',l:'AC Bus (2-way)',a:700},{i:'🏡',l:'Plantation Stay (2N)',a:1800},{i:'🍛',l:'Meals',a:700},{i:'🚐',l:'Jeep safari',a:600}],price:3800},{id:503,from:'Hyderabad',to:'Wayanad',tag:'🌿 Monsoon Ready',tagClass:'badge-new',duration:'2N / 3D',tags:['🌿 Jungle','🐘 Wildlife','🌊 Falls'],stars:'★★★★☆',reviews:'5.6k reviews',cats:['summer','adventure','hill'],emoji:'🌴',budget:[{i:'🚌',l:'Sleeper Bus (2-way)',a:800},{i:'🏕',l:'Tree House (2N)',a:2400},{i:'🍛',l:'Meals',a:700},{i:'🦋',l:'Nature walks',a:300}],price:4200},{id:504,from:'Chennai',to:'Kodaikanal',tag:'☁ Princess of Hills',tagClass:'badge-yellow',duration:'2N / 3D',tags:['☁ Misty','🌼 Flowers','🚲 Cycling'],stars:'★★★★☆',reviews:'6.1k reviews',cats:['summer','hill'],emoji:'☁',budget:[{i:'🚌',l:'Bus (2-way)',a:600},{i:'🏨',l:'Hotel (2N)',a:1400},{i:'🍛',l:'Meals',a:600},{i:'🚲',l:'Cycle rental',a:200}],price:2800},{id:505,from:'Hyderabad',to:'Coonoor',tag:'🍵 Peaceful',tagClass:'badge-new',duration:'1N / 2D',tags:['🍵 Tea Walk','🚂 Toy Train','🌄 Views'],stars:'★★★★★',reviews:'3.9k reviews',cats:['budget','summer','hill'],emoji:'🌄',budget:[{i:'🚌',l:'Bus (2-way)',a:700},{i:'🏡',l:'Homestay (1N)',a:900},{i:'🍛',l:'Meals',a:450},{i:'🚂',l:'Nilgiri Train',a:350}],price:2400},{id:506,from:'Delhi',to:'Shimla',tag:'👑 Queen of Hills',tagClass:'badge-hot',duration:'2N / 3D',tags:['🎿 Snow','🚂 Toy Train','🌲 Pine Forest'],stars:'★★★★★',reviews:'18.3k reviews',cats:['summer','hill','adventure'],emoji:'🏔',budget:[{i:'🚂',l:'Train + Toy Train',a:800},{i:'🏨',l:'Hotel (2N)',a:1600},{i:'🍛',l:'Meals',a:700},{i:'🛷',l:'Activities',a:500}],price:3600}];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let currentTrip=null,adults=1,children=0,infants=0,addonTotal=0,selectedPayment='upi';
+let cartItems=[],favorites=[],budgetMax=10000,activeFilter='all',studentMode=false,isStudentBooking=false;
+const customImgs={};
+const STUDENT_DISC=0.15;
+let jyothiProgress=0,shaktiProgress=0,panchaProgress=0;
+const myBookings=[
+  {id:'SCH-837261',from:'Hyderabad',to:'Srisailam',emoji:'🛕',duration:'1N/2D',date:'15 Mar 2025',status:'completed',price:1200,series:'jyothi'},
+  {id:'SCH-291847',from:'Bangalore',to:'Goa',emoji:'🏖',duration:'2N/3D',date:'22 Mar 2025',status:'upcoming',price:2550,series:''},
+  {id:'SCH-103982',from:'Chennai',to:'Madurai',emoji:'🛕',duration:'1N/2D',date:'10 Mar 2025',status:'confirmed',price:1650,series:'jyothi'},
+];
+
+// ══════════════════════════════════════════════
+//  LOCALSTORAGE SYNC
+// ══════════════════════════════════════════════
+function persistFavs(){
+  try{
+    localStorage.setItem('sanchari_favs',JSON.stringify(favorites));
+    const dates={};
+    try{Object.assign(dates,JSON.parse(localStorage.getItem('sanchari_fav_dates')||'{}'));}catch(e){}
+    const now=Date.now();
+    favorites.forEach(t=>{if(!dates[t.id])dates[t.id]=now;});
+    Object.keys(dates).forEach(id=>{if(!favorites.find(t=>t.id==id))delete dates[id];});
+    localStorage.setItem('sanchari_fav_dates',JSON.stringify(dates));
+  }catch(e){}
+}
+
+// ══════════════════════════════════════════════
+//  SIDEBAR TOGGLE (doc1 style hamburger)
+// ══════════════════════════════════════════════
+function toggleSidebar(){
+  const sidebar=document.getElementById('sidebar');
+  const overlay=document.getElementById('sidebarOverlayMain');
+  const btn=document.getElementById('hamburgerBtn');
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+  btn.classList.toggle('active');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlayMain').classList.remove('active');
+  document.getElementById('hamburgerBtn').classList.remove('active');
+}
+
+// ══════════════════════════════════════════════
+//  DROPDOWN TOGGLE
+// ══════════════════════════════════════════════
+function toggleDD(id){document.getElementById(id).classList.toggle('open');}
+
+// ══════════════════════════════════════════════
+//  POPULATE STATES / UTs
+// ══════════════════════════════════════════════
+function populateList(data,listId){
+  const ul=document.getElementById(listId);
+  ul.innerHTML='';
+  data.forEach(item=>{
+    const li=document.createElement('li');
+    li.className='state-item';
+    li.setAttribute('data-name',item.name.toUpperCase());
+    li.innerHTML=`<span class="si-name">${item.name}</span><span class="si-cap"><b>Cap:</b>${item.cap}</span>`;
+    li.addEventListener('click',()=>{
+      try{localStorage.setItem('selectedState',JSON.stringify(item));}catch(e){}
+      window.location.href='states.html';
+    });
+    ul.appendChild(li);
+  });
+}
+
+// ── SIDEBAR SEARCH ──
+document.getElementById('mainSearch').addEventListener('input',function(){
+  const q=this.value.toUpperCase().trim();
+  let sFound=false,uFound=false;
+  document.querySelectorAll('#states-list .state-item').forEach(li=>{
+    const match=!q||li.getAttribute('data-name').includes(q);
+    li.style.display=match?'':'none';
+    if(match)sFound=true;
+  });
+  document.querySelectorAll('#uts-list .state-item').forEach(li=>{
+    const match=!q||li.getAttribute('data-name').includes(q);
+    li.style.display=match?'':'none';
+    if(match)uFound=true;
+  });
+  if(q.length>0){
+    document.getElementById('dd-states').classList.toggle('open',sFound);
+    document.getElementById('dd-uts').classList.toggle('open',uFound);
+  }else{
+    document.getElementById('dd-states').classList.add('open');
+    document.getElementById('dd-uts').classList.remove('open');
+  }
+});
+
+// ══════════════════════════════════════════════
+//  GIRLS SAFETY MODAL
+// ══════════════════════════════════════════════
+function openSafetyModal(){
+  document.getElementById('safetyModal').classList.add('active');
+  closeSidebar();
+}
+function closeSafetyModal(){
+  document.getElementById('safetyModal').classList.remove('active');
+}
+document.getElementById('safetyModal').addEventListener('click',function(e){
+  if(e.target===this)closeSafetyModal();
+});
+
+// ══════════════════════════════════════════════
+//  PAGE NAV
+// ══════════════════════════════════════════════
+function showPage(page,el){
+  document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  el.classList.add('active');
+  if(page==='jyothirlinga')renderJyothirlingas();
+  if(page==='shaktipeeth')renderShaktipeethas();
+  if(page==='panchabhutha')renderPanchabhutha();
+  if(page==='fests')renderFests();
+  if(page==='summer')renderSummer();
+  if(page==='bookings')renderBookings();
+}
+
+// ══════════════════════════════════════════════
+//  STUDENT MODE
+// ══════════════════════════════════════════════
+function toggleStudentMode(){
+  studentMode=!studentMode;
+  document.getElementById('studentModeLabel').textContent=studentMode?'🎓 Student Mode Active — 15% OFF!':'';
+  filterTrips();
+  showToast(studentMode?'🎓':'👋',studentMode?'Student Mode ON!':'Student Mode OFF',studentMode?'15% discount active':'Regular pricing restored');
+}
+
+// ══════════════════════════════════════════════
+//  BUDGET FILTER
+// ══════════════════════════════════════════════
+function onBudgetChange(el){
+  budgetMax=parseInt(el.value);
+  const pct=(budgetMax-500)/(10000-500)*100;
+  el.style.background=`linear-gradient(to right,var(--accent) 0%,var(--accent) ${pct}%,var(--border) ${pct}%,var(--border) 100%)`;
+  document.getElementById('budgetDisplay').textContent='₹'+budgetMax.toLocaleString();
+  document.querySelectorAll('.bq-btn').forEach(b=>b.classList.remove('active'));
+  filterTrips();
+}
+function setBudget(val){
+  budgetMax=val;const sl=document.getElementById('budgetSlider');sl.value=val;onBudgetChange(sl);
+  document.querySelectorAll('.bq-btn').forEach(b=>{b.classList.toggle('active',parseInt(b.getAttribute('onclick').match(/\d+/)?.[0]||0)===val||(val===10000&&b.textContent==='All'));});
+  filterTrips();
+}
+
+// ══════════════════════════════════════════════
+//  RENDER TRIPS
+// ══════════════════════════════════════════════
+function renderTrips(list){
+  const g=document.getElementById('tripsGrid');
+  if(!list||!list.length){g.innerHTML='<div class="no-results"><div class="nr-icon">🔍</div><p>No trips found!</p></div>';return;}
+  g.innerHTML=list.map((t,i)=>{
+    const faved=favorites.some(f=>f.id===t.id);
+    const src=customImgs[t.id]||t.img||'';
+    const effectivePrice=studentMode?Math.round(t.price*(1-STUDENT_DISC)):t.price;
+    return `<div class="trip-card" style="animation-delay:${i*0.05}s">
+      <div class="trip-card-img">
+        ${src?`<img src="${src}" alt="${t.to}" onerror="this.style.display='none'">`:''}
+        <div class="img-fallback" style="background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)">${t.emoji}</div>
+        <div class="img-upload-overlay"><div class="cam">📷</div><span>Change Photo</span><input type="file" class="img-upload-input" accept="image/*" onchange="handleImg(event,${t.id})" onclick="event.stopPropagation()"></div>
+        <div class="badge ${t.tagClass}">${t.tag}</div>
+        <button class="fav-btn-card ${faved?'faved':''}" onclick="toggleFav(event,${t.id})">${faved?'❤️':'🤍'}</button>
+        <div class="trip-duration">🕐 ${t.duration}</div>
+      </div>
+      <div class="trip-card-body">
+        <div class="trip-route">${t.from} <span class="arrow">→</span> ${t.to}</div>
+        <div class="trip-rating-row"><span class="stars">${t.stars}</span><span class="reviews">${t.reviews}</span></div>
+        <div class="trip-tags">${t.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div>
+        <div class="budget-breakdown">
+          <div class="budget-title">💰 What's Included</div>
+          ${t.budget.map(b=>`<div class="budget-row"><span class="lbl">${b.i} ${b.l}</span><span class="amt">₹${b.a.toLocaleString()}</span></div>`).join('')}
+          <div class="budget-row total"><span class="lbl">Total Budget</span><span class="amt">₹${t.price.toLocaleString()}/person</span></div>
+          ${studentMode?`<div style="color:var(--purple);font-size:.75rem;font-weight:700;margin-top:.3rem">🎓 Student Price: ₹${effectivePrice.toLocaleString()}/person</div>`:''}
+        </div>
+        <div class="trip-card-footer">
+          <div class="per-person">From <strong>₹${effectivePrice.toLocaleString()}</strong><br><span style="font-size:.7rem;color:var(--muted)">per person${studentMode?' (Student)':''}</span></div>
+          <div class="card-actions">
+            <button class="cart-add-btn" onclick="addToCart(event,${t.id},'regular')" title="Add to Cart">🛒</button>
+            <button class="book-btn" onclick="openBooking(${t.id},'regular')">Book Now →</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterTrips(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const filtered=trips.filter(t=>{
+    const mf=activeFilter==='all'||t.cats.includes(activeFilter);
+    const ms=!q||t.from.toLowerCase().includes(q)||t.to.toLowerCase().includes(q)||t.tags.some(x=>x.toLowerCase().includes(q));
+    const mb=t.price<=budgetMax;
+    return mf&&ms&&mb;
+  });
+  renderTrips(filtered);
+}
+function setFilter(el,filter){document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');activeFilter=filter;filterTrips();}
+
+// ══════════════════════════════════════════════
+//  SPIRITUAL PAGES
+// ══════════════════════════════════════════════
+function renderJyothirlingas(){
+  const dc=document.getElementById('jyothiProgressDots'),lbl=document.getElementById('jyothiProgressLabel');
+  dc.innerHTML=jyothirlingas.map((j,i)=>{const done=i<jyothiProgress,isFree=i===11;return `<div style="width:28px;height:28px;border-radius:50%;background:${done?'var(--accent3)':(isFree?'var(--accent2)':'var(--border)')};border:2px solid ${done?'var(--accent3)':(isFree?'var(--accent2)':'var(--border)')};display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:${done||isFree?'#000':'var(--muted)'};" title="${j.to}">${done?'✓':(isFree?'FREE':j.num)}</div>`;}).join('');
+  lbl.textContent=jyothiProgress===0?'0 of 12 completed — Start your journey!':`${jyothiProgress} of 12 completed — ${12-jyothiProgress} more to go!${jyothiProgress>=11?' 🎉 Next one is FREE!':''}`;
+  document.getElementById('jyothirlingaGrid').innerHTML=jyothirlingas.map((j,i)=>{const done=i<jyothiProgress,isFreeTrip=jyothiProgress>=11&&i===11;return `<div class="trip-card" style="animation-delay:${i*0.05}s;${done?'opacity:.7':''}"><div class="trip-card-img"><div class="img-fallback" style="background:linear-gradient(135deg,#1a1a0a,#2d1f00,#1a0a0a)">${j.emoji}</div><div class="badge ${isFreeTrip?'badge-free':'badge-spiritual'}">${isFreeTrip?'🎁 FREE!':'#'+j.num}</div><div class="trip-duration">🕐 ${j.duration}</div>${done?'<div style="position:absolute;bottom:14px;right:12px;z-index:5;background:var(--accent3);border-radius:20px;padding:.25rem .65rem;font-size:.7rem;font-weight:700;color:#000;">✓ Visited</div>':''}</div><div class="trip-card-body"><div class="trip-route">${j.from} <span class="arrow">→</span> ${j.to}</div><div style="font-size:.75rem;color:var(--accent2);margin-bottom:.4rem;">🏛 ${j.element} — ${j.state}</div><div class="trip-tags">${j.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="budget-breakdown"><div class="budget-title">💰 Package Price</div><div class="budget-row total"><span class="lbl">${isFreeTrip?'🎁 FREE Trip!':'Budget per person'}</span><span class="amt">${isFreeTrip?'₹0 (Earned!)':'₹'+j.price.toLocaleString()}</span></div></div><div class="trip-card-footer"><div class="per-person">From <strong style="color:${isFreeTrip?'var(--accent3)':'var(--accent2)'};">${isFreeTrip?'FREE 🎁':'₹'+j.price.toLocaleString()}</strong></div><div class="card-actions"><button class="book-btn ${isFreeTrip?'free-trip':''}" onclick="openBookingSpecial(${j.id},'jyothi',${j.price},${isFreeTrip})">${isFreeTrip?'🎁 Claim Free Trip':'Book Darshan →'}</button></div></div></div></div>`;}).join('');
+}
+function renderShaktipeethas(){
+  const dc=document.getElementById('shaktiProgressDots'),lbl=document.getElementById('shaktiProgressLabel');
+  dc.innerHTML=shaktipeethas.map((s,i)=>{const done=i<shaktiProgress,isFree=i===17;return `<div style="width:26px;height:26px;border-radius:50%;background:${done?'var(--accent3)':(isFree?'var(--accent2)':'var(--border)')};border:2px solid ${done?'var(--accent3)':(isFree?'var(--accent2)':'var(--border)')};display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:${done||isFree?'#000':'var(--muted)'};">${done?'✓':(isFree?'FREE':s.num)}</div>`;}).join('');
+  lbl.textContent=`${shaktiProgress} of 18 completed — ${shaktiProgress>=17?'🎉 18th is FREE!':((18-shaktiProgress)+' more to go!')}`;
+  document.getElementById('shaktipeethGrid').innerHTML=shaktipeethas.map((s,i)=>{const done=i<shaktiProgress,isFreeTrip=shaktiProgress>=17&&i===17;return `<div class="trip-card" style="animation-delay:${i*0.04}s;${done?'opacity:.7':''}"><div class="trip-card-img"><div class="img-fallback" style="background:linear-gradient(135deg,#1a000a,#2d0020,#0a001a)">${s.emoji}</div><div class="badge ${isFreeTrip?'badge-free':'badge-spiritual'}">${isFreeTrip?'🎁 FREE!':'#'+s.num}</div><div class="trip-duration">🕐 ${s.duration}</div>${done?'<div style="position:absolute;bottom:14px;right:12px;z-index:5;background:var(--accent3);border-radius:20px;padding:.25rem .65rem;font-size:.7rem;font-weight:700;color:#000;">✓ Visited</div>':''}</div><div class="trip-card-body"><div class="trip-route">${s.from} <span class="arrow">→</span> ${s.to.split('(')[0]}</div><div style="font-size:.75rem;color:var(--purple);margin-bottom:.4rem;">🌸 ${s.element} — ${s.state}</div><div class="trip-tags">${s.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="budget-breakdown"><div class="budget-row total"><span class="lbl">${isFreeTrip?'🎁 FREE Trip!':'Budget per person'}</span><span class="amt">${isFreeTrip?'₹0 (Earned!)':'₹'+s.price.toLocaleString()}</span></div></div><div class="trip-card-footer"><div class="per-person">From <strong style="color:${isFreeTrip?'var(--accent3)':'var(--accent2)'};">${isFreeTrip?'FREE 🎁':'₹'+s.price.toLocaleString()}</strong></div><div class="card-actions"><button class="book-btn ${isFreeTrip?'free-trip':''}" onclick="openBookingSpecial(${s.id},'shakti',${s.price},${isFreeTrip})">${isFreeTrip?'🎁 Claim Free':'Book →'}</button></div></div></div></div>`;}).join('');
+}
+function renderPanchabhutha(){
+  const dc=document.getElementById('panchaProgressDots'),lbl=document.getElementById('panchaProgressLabel');
+  dc.innerHTML=panchabhutha.map((p,i)=>{const done=i<panchaProgress,isFree=i===4;return `<div style="width:36px;height:36px;border-radius:50%;background:${done?'var(--accent3)':(isFree?'var(--accent2)':'var(--border)')};border:2px solid ${done?'var(--accent3)':(isFree?'var(--accent2)':'var(--border)')};display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:${done||isFree?'#000':'var(--muted)'};">${done?'✓':(isFree?'FREE':p.emoji)}</div>`;}).join('');
+  lbl.textContent=`${panchaProgress} of 5 completed — ${panchaProgress>=4?'🎉 5th is FREE!':((5-panchaProgress)+' more to go!')}`;
+  document.getElementById('panchaBhuthaGrid').innerHTML=panchabhutha.map((p,i)=>{const done=i<panchaProgress,isFreeTrip=panchaProgress>=4&&i===4;return `<div class="trip-card" style="animation-delay:${i*0.1}s;${done?'opacity:.7':''}"><div class="trip-card-img"><div class="img-fallback" style="background:linear-gradient(135deg,#001a1a,#002d2d,#001a0a)">${p.emoji}</div><div class="badge ${isFreeTrip?'badge-free':'badge-new'}">${isFreeTrip?'🎁 FREE!':p.element}</div><div class="trip-duration">🕐 ${p.duration}</div>${done?'<div style="position:absolute;bottom:14px;right:12px;z-index:5;background:var(--accent3);border-radius:20px;padding:.25rem .65rem;font-size:.7rem;font-weight:700;color:#000;">✓ Done</div>':''}</div><div class="trip-card-body"><div class="trip-route">${p.from} <span class="arrow">→</span> ${p.to.split('(')[0]}</div><div style="font-size:.75rem;color:var(--accent3);margin-bottom:.4rem;">${p.element} — ${p.state}</div><div class="trip-tags">${p.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="budget-breakdown"><div class="budget-row total"><span class="lbl">${isFreeTrip?'🎁 FREE Trip!':'Budget per person'}</span><span class="amt">${isFreeTrip?'₹0 (Earned!)':'₹'+p.price.toLocaleString()}</span></div></div><div class="trip-card-footer"><div class="per-person">From <strong style="color:${isFreeTrip?'var(--accent3)':'var(--accent2)'};">${isFreeTrip?'FREE 🎁':'₹'+p.price.toLocaleString()}</strong></div><div class="card-actions"><button class="book-btn ${isFreeTrip?'free-trip':''}" onclick="openBookingSpecial(${p.id},'pancha',${p.price},${isFreeTrip})">${isFreeTrip?'🎁 Claim FREE':'Book →'}</button></div></div></div></div>`;}).join('');
+}
+function renderFests(){
+  document.getElementById('festsGrid').innerHTML=festivals.map((f,i)=>{
+    const pct=f.avail;let cls='avail-low',txt='Good availability';
+    if(pct<=40){cls='avail-full';txt='⚠ Almost full!';}
+    else if(pct<=70){cls='avail-high';txt='Filling fast!';}
+    return `<div class="trip-card" style="animation-delay:${i*0.05}s"><div class="trip-card-img"><div class="img-fallback" style="background:linear-gradient(135deg,#1a0a00,#2d1a00,#0a0010)">${f.emoji}</div><div class="badge badge-yellow">${f.month}</div><div class="trip-duration">📍 ${f.from||'Pan India'}</div></div><div class="trip-card-body"><div class="trip-route" style="font-size:1.15rem;">${f.name}</div><div style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem;">${f.desc}</div><div style="margin-bottom:.7rem;"><div style="background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);color:var(--accent2);border-radius:8px;padding:.25rem .65rem;font-weight:600;font-size:.75rem;display:inline-block;">📅 ${f.dates}</div></div><div class="trip-tags">${f.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="availability-bar"><div class="avail-fill ${cls}" style="width:${pct}%"></div></div><div class="avail-label">${txt} — ${pct}% seats remaining</div><div class="trip-card-footer" style="margin-top:.8rem;"><div class="per-person">From <strong>₹${f.price.toLocaleString()}</strong><br><span style="font-size:.7rem;color:var(--muted)">per person</span></div><div class="card-actions"><button class="book-btn" onclick="openFestBooking(${f.id})">Book Now →</button></div></div></div></div>`;
+  }).join('');
+}
+function renderSummer(){
+  document.getElementById('summerGrid').innerHTML=summerTrips.map((t,i)=>{
+    return `<div class="trip-card" style="animation-delay:${i*0.08}s"><div class="trip-card-img"><div class="img-fallback" style="background:linear-gradient(135deg,#0a1a0a,#1a2d1a,#0a0a1a)">${t.emoji}</div><div class="badge ${t.tagClass}">${t.tag}</div><div class="trip-duration">🕐 ${t.duration}</div><div style="position:absolute;top:12px;right:12px;z-index:5;background:rgba(255,165,0,.2);border:1px solid rgba(255,165,0,.5);border-radius:12px;padding:.2rem .5rem;font-size:.65rem;font-weight:700;color:#ffa500;">☀ Summer</div></div><div class="trip-card-body"><div class="trip-route">${t.from} <span class="arrow">→</span> ${t.to}</div><div class="trip-tags">${t.tags.map(x=>`<span class="tag">${x}</span>`).join('')}</div><div class="budget-breakdown"><div class="budget-title">💰 Summer Package</div>${t.budget.map(b=>`<div class="budget-row"><span class="lbl">${b.i} ${b.l}</span><span class="amt">₹${b.a.toLocaleString()}</span></div>`).join('')}<div class="budget-row total"><span class="lbl">Total</span><span class="amt">₹${t.price.toLocaleString()}/person</span></div></div><div style="background:rgba(255,165,0,.07);border:1px solid rgba(255,165,0,.2);border-radius:8px;padding:.5rem .8rem;margin-bottom:.8rem;font-size:.72rem;color:#ffa500;">☀ Kids Under 5 FREE • Early Bird 10% OFF</div><div class="trip-card-footer"><div class="per-person">From <strong>₹${t.price.toLocaleString()}</strong></div><div class="card-actions"><button class="cart-add-btn" onclick="addToCart(event,${t.id},'summer')">🛒</button><button class="book-btn" onclick="openBookingSummer(${t.id})">Book →</button></div></div></div></div>`;
+  }).join('');
+}
+function renderBookings(){
+  const rd=(container,total,done)=>{const el=document.getElementById(container);if(!el)return;el.innerHTML=Array.from({length:total},(_,i)=>{const isDone=i<done,isFree=i===total-1;return `<div class="ls-dot ${isDone?'done':(isFree?'free':'')}">${isDone?'✓':(isFree?'F':i+1)}</div>`;}).join('');};
+  rd('dashJyotiDots',12,jyothiProgress);rd('dashShaktiDots',18,shaktiProgress);rd('dashPanchaDots',5,panchaProgress);
+  document.getElementById('dashJyotiCount').textContent=jyothiProgress;
+  document.getElementById('dashShaktiCount').textContent=shaktiProgress;
+  document.getElementById('dashPanchaCount').textContent=panchaProgress;
+  document.getElementById('bookingList').innerHTML=myBookings.map(b=>`<div class="booking-item"><div class="booking-emoji">${b.emoji}</div><div class="booking-info"><div class="booking-route">${b.from} <span class="arrow">→</span> ${b.to}</div><div class="booking-meta">${b.duration} • ${b.date}</div><div class="booking-id">${b.id}</div></div><span class="booking-status status-${b.status}">${b.status}</span><div class="booking-price">₹${b.price.toLocaleString()}<small>per person</small></div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  IMAGE UPLOAD
+// ══════════════════════════════════════════════
+function handleImg(event,id){const f=event.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{customImgs[id]=e.target.result;filterTrips();showToast('🖼️','Photo Updated!','Trip image changed.');};r.readAsDataURL(f);}
+
+// ══════════════════════════════════════════════
+//  FAVOURITES
+// ══════════════════════════════════════════════
+function toggleFav(event,id){
+  event.stopPropagation();
+  const t=trips.find(x=>x.id===id);if(!t)return;
+  const idx=favorites.findIndex(f=>f.id===id);
+  if(idx>=0){favorites.splice(idx,1);showToast('💔','Removed','Removed from saved trips.');}
+  else{favorites.push(t);showToast('❤️','Saved!',`${t.from} → ${t.to} saved.`);}
+  persistFavs();
+  document.getElementById('favCount').textContent=favorites.length;
+  document.getElementById('favPanelFooter').style.display=favorites.length?'block':'none';
+  filterTrips();renderFavPanel();
+}
+function renderFavPanel(){
+  const b=document.getElementById('favBody'),footer=document.getElementById('favPanelFooter');
+  if(!favorites.length){b.innerHTML='<div class="panel-empty"><div class="e-icon">🤍</div><p>No saved trips yet.<br>Tap ❤️ on any trip to save it here.</p></div>';footer.style.display='none';return;}
+  footer.style.display='block';
+  b.innerHTML=favorites.map(t=>`<div class="fav-item"><div class="fav-item-img"><div class="fi-fallback" style="background:var(--card)">${t.emoji}</div></div><div class="fav-item-info"><div class="fav-item-route">${t.from} <span class="arrow">→</span> ${t.to}</div><div class="fav-item-sub">${t.duration}</div><div class="fav-item-price">₹${t.price.toLocaleString()}/person</div></div><div class="fav-item-actions"><button class="fav-book-btn" onclick="closePanel();openBooking(${t.id},'regular')">Book</button><button class="fav-remove-btn" onclick="toggleFav(event,${t.id})">✕</button></div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  CART
+// ══════════════════════════════════════════════
+function addToCart(event,id,type){
+  if(event)event.stopPropagation();
+  const t=trips.find(x=>x.id===id)||summerTrips.find(x=>x.id===id);if(!t)return;
+  if(cartItems.some(c=>c.id===id)){showToast('⚠️','Already Added','Already in cart.');return;}
+  cartItems.push(t);document.getElementById('cartCount').textContent=cartItems.length;renderCartPanel();showToast('🛒','Added!',`${t.from} → ${t.to} added.`);
+}
+function removeCart(id){cartItems=cartItems.filter(c=>c.id!==id);document.getElementById('cartCount').textContent=cartItems.length;renderCartPanel();}
+function renderCartPanel(){
+  const b=document.getElementById('cartBody'),f=document.getElementById('cartFooter');
+  if(!cartItems.length){b.innerHTML='<div class="panel-empty"><div class="e-icon">🧳</div><p>Cart is empty!</p></div>';f.style.display='none';return;}
+  const total=cartItems.reduce((s,t)=>s+t.price,0);
+  b.innerHTML=cartItems.map(t=>`<div class="cart-item"><button class="cart-item-remove" onclick="removeCart(${t.id})">✕</button><div class="cart-item-route">${t.from} <span class="arrow">→</span> ${t.to}</div><div class="cart-item-meta">${t.duration}</div><div class="cart-item-price">₹${t.price.toLocaleString()}/person</div><button class="cart-book-btn" onclick="closePanel();openBooking(${t.id},'regular')">Book This Trip →</button></div>`).join('');
+  document.getElementById('cartTotal').textContent='₹'+total.toLocaleString();f.style.display='block';
+}
+
+// ══════════════════════════════════════════════
+//  PANELS
+// ══════════════════════════════════════════════
+function openPanel(type){closePanel();if(type==='cart'){renderCartPanel();document.getElementById('cartPanel').classList.add('open');}else{renderFavPanel();document.getElementById('favPanel').classList.add('open');}document.getElementById('panelOverlay').classList.add('show');}
+function closePanel(){document.querySelectorAll('.side-panel').forEach(p=>p.classList.remove('open'));document.getElementById('panelOverlay').classList.remove('show');}
+
+// ══════════════════════════════════════════════
+//  BOOKING MODAL
+// ══════════════════════════════════════════════
+function openBooking(id,type){
+  const t=trips.find(x=>x.id===id)||summerTrips.find(x=>x.id===id);if(!t)return;
+  currentTrip={...t,isFree:false};resetModal();
+  document.getElementById('modalTitle').textContent=`Book: ${t.from} → ${t.to}`;
+  document.getElementById('modalSubtitle').textContent=`${t.duration} • ${t.tags?t.tags.join(' • '):''}`;
+  if(studentMode)document.getElementById('studentCheck').checked=true;
+  isStudentBooking=studentMode;updateStudentDiscountRow();updateSummary();
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function openBookingSpecial(id,series,price,isFree){
+  const allTrips=[...jyothirlingas,...shaktipeethas,...panchabhutha];
+  const t=allTrips.find(x=>x.id===id);if(!t)return;
+  currentTrip={id:t.id,from:t.from,to:t.to,price:isFree?0:price,duration:t.duration,tags:[t.element],isFree,series,emoji:t.emoji,budget:[{i:'🛕',l:t.element,a:price}]};
+  resetModal();document.getElementById('modalTitle').textContent=isFree?`🎁 FREE Trip: ${t.to}`:`Book: ${t.from} → ${t.to}`;
+  document.getElementById('modalSubtitle').textContent=`${t.element} — ${t.state}${isFree?' • 🎁 This trip is FREE!':''}`;
+  updateSummary();document.getElementById('modalOverlay').classList.add('active');
+}
+function openFestBooking(id){
+  const f=festivals.find(x=>x.id===id);if(!f)return;
+  currentTrip={id:f.id,from:f.from||'Pan India',to:f.name,price:f.price,duration:f.dates,tags:f.tags,isFree:false,emoji:f.emoji,budget:[{i:'🎊',l:'Festival Package',a:f.price}]};
+  resetModal();document.getElementById('modalTitle').textContent=`Book: ${f.name}`;document.getElementById('modalSubtitle').textContent=`${f.dates} • Festival Package`;
+  updateSummary();document.getElementById('modalOverlay').classList.add('active');
+}
+function openBookingSummer(id){
+  const t=summerTrips.find(x=>x.id===id);if(!t)return;
+  currentTrip={...t,isFree:false,series:'summer'};resetModal();
+  document.getElementById('modalTitle').textContent=`Book: ${t.from} → ${t.to}`;
+  document.getElementById('modalSubtitle').textContent=`${t.duration} • ☀ Summer Package • Kids Under 5 FREE`;
+  updateSummary();document.getElementById('modalOverlay').classList.add('active');
+}
+function resetModal(){
+  adults=1;children=0;infants=0;addonTotal=0;isStudentBooking=false;
+  document.getElementById('adultsVal').textContent=1;document.getElementById('childrenVal').textContent=0;document.getElementById('infantsVal').textContent=0;
+  document.getElementById('studentCheck').checked=false;document.getElementById('studentIdRow').style.display='none';document.getElementById('studentDiscountRow').style.display='none';
+  document.querySelectorAll('.addon-item').forEach(a=>a.classList.remove('selected'));
+  document.getElementById('bookingForm').style.display='block';document.getElementById('successScreen').classList.remove('show');
+}
+function toggleStudentDiscount(){isStudentBooking=document.getElementById('studentCheck').checked;document.getElementById('studentIdRow').style.display=isStudentBooking?'block':'none';updateStudentDiscountRow();updateSummary();}
+function updateStudentDiscountRow(){document.getElementById('studentDiscountRow').style.display=isStudentBooking?'flex':'none';}
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))document.getElementById('modalOverlay').classList.remove('active');}
+function changeCount(type,delta){
+  if(type==='adults'){adults=Math.max(1,adults+delta);document.getElementById('adultsVal').textContent=adults;}
+  else if(type==='children'){children=Math.max(0,children+delta);document.getElementById('childrenVal').textContent=children;}
+  else{infants=Math.max(0,infants+delta);document.getElementById('infantsVal').textContent=infants;}
+  updateSummary();
+}
+function toggleAddon(el,price){
+  el.classList.toggle('selected');
+  addonTotal=[...document.querySelectorAll('.addon-item.selected')].reduce((s,a)=>{const m=a.getAttribute('onclick').match(/toggleAddon\(this,(\d+)\)/);return s+(m?parseInt(m[1]):0);},0);
+  updateSummary();
+}
+function updateSummary(){
+  if(!currentTrip)return;
+  if(currentTrip.isFree){
+    document.getElementById('summaryPackage').textContent=currentTrip.to;document.getElementById('summaryTravellers').textContent=`${adults} Adult(s)`;
+    document.getElementById('summaryBase').textContent='₹0 (FREE!)';document.getElementById('summaryAddons').textContent='₹'+addonTotal.toLocaleString();
+    document.getElementById('summaryGST').textContent='₹0';document.getElementById('summaryTotal').textContent='₹'+addonTotal.toLocaleString()+' (Addons only)';return;
+  }
+  const base=currentTrip.price*(adults+children*0.5);
+  const studentDisc=isStudentBooking?Math.round(base*STUDENT_DISC):0;
+  const afterDisc=base-studentDisc;const gst=Math.round((afterDisc+addonTotal)*0.05);const total=afterDisc+addonTotal+gst;
+  document.getElementById('summaryPackage').textContent=`${currentTrip.from} → ${currentTrip.to}`;
+  document.getElementById('summaryTravellers').textContent=`${adults} Adult${adults>1?'s':''}${children?' + '+children+' Child':''}${infants?' + '+infants+' Infant (FREE)':''}`;
+  document.getElementById('summaryBase').textContent='₹'+base.toLocaleString();document.getElementById('summaryStudentDisc').textContent='-₹'+studentDisc.toLocaleString();
+  document.getElementById('summaryAddons').textContent='₹'+addonTotal.toLocaleString();document.getElementById('summaryGST').textContent='₹'+gst.toLocaleString();document.getElementById('summaryTotal').textContent='₹'+total.toLocaleString();
+}
+function selectPayment(el,method){
+  document.querySelectorAll('.pay-method').forEach(p=>p.classList.remove('active'));el.classList.add('active');selectedPayment=method;
+  document.getElementById('upiInput').classList.toggle('show',method==='upi');document.getElementById('cardInput').style.display=method==='card'?'block':'none';
+}
+function verifyUPI(){const u=document.getElementById('upiId').value;if(u)showToast('✅','UPI Verified!',u+' is valid.');}
+function formatCard(i){let v=i.value.replace(/\D/g,'').substring(0,16);i.value=v.replace(/(.{4})/g,'$1 ').trim();}
+
+// ══════════════════════════════════════════════
+//  PAYMENT
+// ══════════════════════════════════════════════
+function processPayment(){
+  const name=document.getElementById('fname').value.trim(),phone=document.getElementById('phone').value.trim(),email=document.getElementById('email').value.trim(),date=document.getElementById('travelDate').value;
+  if(!name||!phone||!email||!date){showToast('⚠️','Missing Details','Please fill all traveller details!');return;}
+  const btn=document.querySelector('.pay-now-btn');btn.innerHTML='⏳ Processing...<span class="btn-sub">Please wait</span>';btn.disabled=true;
+  setTimeout(()=>{
+    const bId='SCH-'+Math.floor(100000+Math.random()*900000);
+    document.getElementById('bookingIdDisplay').textContent=bId;
+    const totalEl=document.getElementById('summaryTotal').textContent;
+    const addons=[...document.querySelectorAll('.addon-item.selected')].map(a=>a.dataset.addon);
+    if(currentTrip.series==='jyothi'){jyothiProgress=Math.min(12,jyothiProgress+1);}
+    if(currentTrip.series==='shakti'){shaktiProgress=Math.min(18,shaktiProgress+1);}
+    if(currentTrip.series==='pancha'){panchaProgress=Math.min(5,panchaProgress+1);}
+    myBookings.unshift({id:bId,from:currentTrip.from,to:currentTrip.to,emoji:currentTrip.emoji||'✈',duration:currentTrip.duration||'',date:new Date(date).toDateString(),status:'confirmed',price:currentTrip.price});
+    document.getElementById('successSummary').innerHTML=`<div style="display:grid;gap:.5rem"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span style="color:var(--muted)">Trip</span><span>${currentTrip.from} → ${currentTrip.to}</span></div><div style="display:flex;justify-content:space-between;font-size:.85rem"><span style="color:var(--muted)">Date</span><span>${new Date(date).toDateString()}</span></div><div style="display:flex;justify-content:space-between;font-size:.85rem"><span style="color:var(--muted)">Travellers</span><span>${adults} Adult${adults>1?'s':''}${children?' + '+children+' Kid':''}${infants?' + '+infants+' Infant':''}</span></div>${isStudentBooking?'<div style="display:flex;justify-content:space-between;font-size:.85rem"><span style="color:var(--purple)">Student Discount</span><span style="color:var(--purple)">15% Applied ✓</span></div>':''}<div style="display:flex;justify-content:space-between;font-size:.85rem"><span style="color:var(--muted)">Email</span><span style="color:var(--accent3)">${email}</span></div>${addons.length?`<div style="display:flex;justify-content:space-between;font-size:.85rem"><span style="color:var(--muted)">Add-ons</span><span>${addons.join(', ')}</span></div>`:''}<div style="display:flex;justify-content:space-between;font-size:.9rem;font-weight:700;border-top:1px dashed var(--border);padding-top:.5rem;margin-top:.2rem"><span>Paid</span><span style="color:var(--accent2)">${totalEl}</span></div></div>`;
+    document.getElementById('bookingForm').style.display='none';document.getElementById('successScreen').classList.add('show');
+    cartItems=cartItems.filter(c=>c.id!==currentTrip.id);document.getElementById('cartCount').textContent=cartItems.length;
+    btn.innerHTML='🔒 Pay & Confirm Booking<span class="btn-sub">Secure payment via Razorpay</span>';btn.disabled=false;
+    showToast('📧','Email Sent!',`Confirmation sent to ${email}`);
+  },2000);
+}
+function closeSuccess(){document.getElementById('modalOverlay').classList.remove('active');filterTrips();}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+let toastT;
+function showToast(icon,title,msg){
+  clearTimeout(toastT);
+  document.getElementById('toastIcon').textContent=icon;document.getElementById('toastTitle').textContent=title;document.getElementById('toastMsg').textContent=msg;
+  const t=document.getElementById('toast');t.classList.add('show');
+  toastT=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  populateList(statesData,'states-list');
+  populateList(utsData,'uts-list');
+  document.getElementById('states-count').textContent=statesData.length;
+  document.getElementById('uts-count').textContent=utsData.length;
+});
+renderTrips(trips);
+document.getElementById('travelDate').min=new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>

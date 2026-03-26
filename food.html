@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchari Food Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF6B35;
+            --turmeric: #F7C59F;
+            --deep-red: #C1292E;
+            --cream: #FFF8F0;
+            --charcoal: #1C1C1C;
+            --gold: #D4A853;
+            --leaf: #2D6A4F;
+            --spice: #8B2635;
+            --bg-dark: #0F0A07;
+            --card-bg: rgba(255,255,255,0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Josefin Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── ANIMATED BACKGROUND ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 10% 20%, rgba(193,41,46,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 90% 80%, rgba(212,168,83,0.15) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(45,106,79,0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Decorative floating spice dots */
+        .spice-dots {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .spice-dots span {
+            position: absolute;
+            border-radius: 50%;
+            animation: floatDot linear infinite;
+            opacity: 0.18;
+        }
+        @keyframes floatDot {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.18; }
+            90% { opacity: 0.18; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* ── HEADER ── */
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        .logo-badge {
+            display: inline-block;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            width: 90px; height: 90px;
+            line-height: 86px;
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            background: radial-gradient(circle, rgba(212,168,83,0.15), transparent);
+            animation: pulseBadge 3s ease-in-out infinite;
+        }
+        @keyframes pulseBadge {
+            0%,100% { box-shadow: 0 0 0 0 rgba(212,168,83,0.3); }
+            50% { box-shadow: 0 0 0 16px rgba(212,168,83,0); }
+        }
+
+        .restaurant-name {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.8rem, 7vw, 5rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--turmeric) 40%, var(--saffron) 70%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmerText 4s ease-in-out infinite;
+            background-size: 200% 200%;
+        }
+        @keyframes shimmerText {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .tagline {
+            font-size: 0.85rem;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0.7;
+            margin-top: 10px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 28px auto;
+            max-width: 400px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--gold), transparent);
+        }
+        .divider-icon { color: var(--gold); font-size: 1.2rem; }
+
+        /* ── FILTER TABS ── */
+        .filter-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 20px 50px;
+        }
+
+        .filter-btn {
+            font-family: 'Josefin Sans', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 11px 22px;
+            border: 1.5px solid rgba(212,168,83,0.35);
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,248,240,0.65);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(4px);
+        }
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--saffron), var(--deep-red));
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+        .filter-btn span { position: relative; z-index: 1; }
+        .filter-btn:hover, .filter-btn.active {
+            border-color: transparent;
+            color: var(--cream);
+            box-shadow: 0 6px 24px rgba(255,107,53,0.35);
+            transform: translateY(-2px);
+        }
+        .filter-btn:hover::before, .filter-btn.active::before { opacity: 1; }
+
+        .filter-btn.veg-ac-btn.active::before   { background: linear-gradient(135deg, #2D6A4F, #52B788); }
+        .filter-btn.veg-nac-btn.active::before  { background: linear-gradient(135deg, #40916C, #95D5B2); }
+        .filter-btn.nveg-ac-btn.active::before  { background: linear-gradient(135deg, #C1292E, #FF6B35); }
+        .filter-btn.nveg-nac-btn.active::before { background: linear-gradient(135deg, #8B2635, #C1292E); }
+
+        /* ── MENU GRID ── */
+        .section-label {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            font-size: 0.72rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0.5;
+            margin-bottom: 24px;
+        }
+
+        .menu-grid {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
+        .menu-item {
+            background: var(--card-bg);
+            border: 1px solid rgba(212,168,83,0.12);
+            border-radius: 4px;
+            padding: 0;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), box-shadow 0.4s, border-color 0.4s;
+            backdrop-filter: blur(8px);
+            animation: cardIn 0.5s ease both;
+        }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .menu-item:hover {
+            transform: translateY(-8px) scale(1.015);
+            border-color: rgba(212,168,83,0.45);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(212,168,83,0.08);
+        }
+
+        .card-accent {
+            height: 5px;
+            width: 100%;
+        }
+        .veg-ac .card-accent    { background: linear-gradient(90deg, #2D6A4F, #52B788, #2D6A4F); background-size: 200%; animation: accentShimmer 3s linear infinite; }
+        .veg-non-ac .card-accent { background: linear-gradient(90deg, #40916C, #95D5B2, #40916C); background-size: 200%; animation: accentShimmer 3s linear infinite; }
+        .non-veg-ac .card-accent { background: linear-gradient(90deg, #C1292E, #FF6B35, #C1292E); background-size: 200%; animation: accentShimmer 3s linear infinite; }
+        .non-veg-non-ac .card-accent { background: linear-gradient(90deg, #8B2635, #C1292E, #8B2635); background-size: 200%; animation: accentShimmer 3s linear infinite; }
+        @keyframes accentShimmer {
+            0%   { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        .card-body { padding: 22px 24px 24px; }
+
+        .category-tag {
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .veg-ac    .category-tag { color: #52B788; }
+        .veg-non-ac .category-tag { color: #95D5B2; }
+        .non-veg-ac .category-tag { color: #FF6B35; }
+        .non-veg-non-ac .category-tag { color: #E05C5C; }
+
+        .dot-indicator {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .veg-ac    .dot-indicator, .veg-non-ac .dot-indicator  { background: #52B788; }
+        .non-veg-ac .dot-indicator, .non-veg-non-ac .dot-indicator { background: #FF6B35; }
+
+        .dish-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--cream);
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        .dish-desc {
+            font-size: 0.82rem;
+            line-height: 1.65;
+            color: rgba(255,248,240,0.5);
+            margin-bottom: 18px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .price {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .price sup { font-size: 0.9rem; vertical-align: super; }
+
+        .order-btn {
+            font-family: 'Josefin Sans', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 600;
+            padding: 8px 16px;
+            border: 1px solid rgba(212,168,83,0.4);
+            background: transparent;
+            color: var(--gold);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .order-btn:hover {
+            background: var(--gold);
+            color: var(--bg-dark);
+            border-color: var(--gold);
+        }
+
+        .hidden { display: none !important; }
+
+        /* ── FOOTER ── */
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid rgba(212,168,83,0.12);
+            color: rgba(255,248,240,0.3);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+        }
+        footer span { color: var(--saffron); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 500px) {
+            .menu-grid { grid-template-columns: 1fr; padding: 0 16px 60px; }
+            .filter-btn { font-size: 0.72rem; padding: 9px 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Floating spice dots -->
+<div class="spice-dots" id="spiceDots"></div>
+
+<!-- HEADER -->
+<header>
+    <div class="logo-badge">🍛</div>
+    <h1 class="restaurant-name">Sanchari</h1>
+    <p class="tagline">Authentic Flavours · Pure Indulgence</p>
+    <div class="divider">
+        <span class="divider-icon">✦</span>
+    </div>
+</header>
+
+<!-- FILTER -->
+<div class="filter-container">
+    <button class="filter-btn active" onclick="filterMenu('all', this)"><span>✦ All Menu</span></button>
+    <button class="filter-btn veg-ac-btn" onclick="filterMenu('veg-ac', this)"><span>🌿 Veg · AC</span></button>
+    <button class="filter-btn veg-nac-btn" onclick="filterMenu('veg-non-ac', this)"><span>🌿 Veg · Non-AC</span></button>
+    <button class="filter-btn nveg-ac-btn" onclick="filterMenu('non-veg-ac', this)"><span>🍖 Non-Veg · AC</span></button>
+    <button class="filter-btn nveg-nac-btn" onclick="filterMenu('non-veg-non-ac', this)"><span>🍖 Non-Veg · Non-AC</span></button>
+</div>
+
+<!-- MENU -->
+<div class="section-label" id="sectionLabel">Showing All Dishes</div>
+<div class="menu-grid" id="menuGrid">
+
+    <div class="menu-item veg-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Veg · AC Dining</div>
+            <h3 class="dish-name">Premium Paneer Butter Masala</h3>
+            <p class="dish-desc">Velvety tomato-cream gravy with fresh cottage cheese, served in our temperature-controlled luxury hall.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>350</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-item veg-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Veg · AC Dining</div>
+            <h3 class="dish-name">Dal Makhani</h3>
+            <p class="dish-desc">Slow-cooked black lentils simmered overnight in rich butter and cream. A timeless classic.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>280</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-item veg-non-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Veg · Non-AC</div>
+            <h3 class="dish-name">Standard Thali</h3>
+            <p class="dish-desc">Traditional wholesome meal in our airy open garden — dal, sabzi, roti, rice & sweet.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>180</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-item veg-non-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Veg · Non-AC</div>
+            <h3 class="dish-name">Masala Dosa</h3>
+            <p class="dish-desc">Crispy golden crepe stuffed with spiced potato filling. Served with fresh coconut chutney & sambar.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>120</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-item non-veg-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Non-Veg · AC Dining</div>
+            <h3 class="dish-name">Hyderabadi Mutton Biryani</h3>
+            <p class="dish-desc">Aromatic long-grain basmati layered with tender mutton, dum-cooked with royal spice blend.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>450</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-item non-veg-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Non-Veg · AC Dining</div>
+            <h3 class="dish-name">Butter Chicken</h3>
+            <p class="dish-desc">Tandoor-grilled chicken in silky tomato-butter gravy. Mild, rich, and utterly indulgent.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>380</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-item non-veg-non-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Non-Veg · Non-AC</div>
+            <h3 class="dish-name">Spicy Chicken Roast</h3>
+            <p class="dish-desc">Classic local-style preparation with bold spices — charred, smoky & full of character.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>280</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-item non-veg-non-ac">
+        <div class="card-accent"></div>
+        <div class="card-body">
+            <div class="category-tag"><span class="dot-indicator"></span>Non-Veg · Non-AC</div>
+            <h3 class="dish-name">Fish Curry</h3>
+            <p class="dish-desc">Fresh catch slow-cooked in tangy tamarind and coconut-based gravy. Serve with steamed rice.</p>
+            <div class="card-footer">
+                <span class="price"><sup>₹</sup>320</span>
+                <button class="order-btn">Order Now</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Crafted with ❤️ for <span>Sanchari Delights</span> · Flavours That Stay Forever
+</footer>
+
+<script>
+    // ── Floating spice dots ──
+    const dots = document.getElementById('spiceDots');
+    const colours = ['#D4A853','#FF6B35','#C1292E','#52B788','#F7C59F'];
+    for (let i = 0; i < 22; i++) {
+        const s = document.createElement('span');
+        const size = Math.random() * 8 + 4;
+        s.style.cssText = `
+            width:${size}px; height:${size}px;
+            left:${Math.random()*100}%;
+            background:${colours[Math.floor(Math.random()*colours.length)]};
+            animation-duration:${12 + Math.random()*18}s;
+            animation-delay:${Math.random()*15}s;
+        `;
+        dots.appendChild(s);
+    }
+
+    // ── Filter ──
+    const labels = {
+        'all':'Showing All Dishes',
+        'veg-ac':'Veg Menu · AC Dining',
+        'veg-non-ac':'Veg Menu · Non-AC',
+        'non-veg-ac':'Non-Veg Menu · AC Dining',
+        'non-veg-non-ac':'Non-Veg Menu · Non-AC'
+    };
+
+    function filterMenu(category, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('sectionLabel').textContent = labels[category] || 'All Dishes';
+
+        document.querySelectorAll('.menu-item').forEach((item, idx) => {
+            const show = category === 'all' || item.classList.contains(category);
+            if (show) {
+                item.classList.remove('hidden');
+                item.style.animationDelay = (idx * 0.06) + 's';
+                item.style.animation = 'none';
+                void item.offsetHeight; // reflow
+                item.style.animation = '';
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+    }
+</script>
+</body>
+</html>
